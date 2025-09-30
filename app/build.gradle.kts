@@ -1,3 +1,14 @@
+import java.util.Properties
+
+android.buildFeatures.buildConfig = true
+val env = Properties()
+val envFile = rootProject.file(".env")
+if (envFile.exists()) {
+    env.load(envFile.inputStream())
+}
+
+val mapboxToken = env["MAPBOX_TOKEN"].toString()
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -16,6 +27,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        resValue("string", "mapbox_access_token", mapboxToken)
+
     }
 
     buildTypes {
@@ -49,6 +63,8 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.android.ndk27)
+    implementation(libs.maps.compose.ndk27)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
