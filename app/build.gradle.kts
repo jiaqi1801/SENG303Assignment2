@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.android.ndk27)
     implementation(libs.maps.compose.ndk27)
     implementation(libs.play.services.location)
+    implementation(libs.mapbox.sdk.turf)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -19,6 +19,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.location.FusedLocationProviderClient
+import com.mapbox.geojson.Feature
+import com.mapbox.geojson.LineString
+import com.mapbox.geojson.MultiLineString
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapLoaded
 import com.mapbox.maps.MapboxExperimental
@@ -39,8 +42,11 @@ import com.mapbox.maps.plugin.LocationPuck3D
 import com.mapbox.maps.plugin.PuckBearing
 import com.mapbox.maps.plugin.locationcomponent.location
 import kotlinx.coroutines.delay
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.FoodCalculator
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationProvider
+
+var LAYER_IDS = emptyList<String>()
 
 
 @OptIn(MapboxExperimental::class)
@@ -125,6 +131,7 @@ fun GamePlay(
     }
 
 //  ============================================ UI ============================================
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -134,31 +141,24 @@ fun GamePlay(
             Modifier.fillMaxSize(),
             mapViewportState = mapViewportState
         ) {
-
+//            Add a layer to render circles (for the food)
             CircleLayer(
                 sourceState = geoJsonSource,
                 layerId = "my-circle-layer",
             ) {
-                circleColor = ColorValue(Color(0xffff0000))
+                circleColor = ColorValue(Color(0xFFFF73D6))
             }
+
+//            One off effect, set up for maps
             MapEffect(Unit) { mapView ->
-
-
-                val mapLoadedCallback = { mapLoaded: MapLoaded ->
-                    val style = mapView.mapboxMap.style
-//                    Toast.makeText(ctx, "Style: $style", Toast.LENGTH_SHORT).show()
-
-                    style?.let {
-                        val layers = it.styleLayers
-                        layers.forEach { layer ->
-//                            Toast.makeText(ctx, "MapboxLayers Layer ID: ${layer.id}", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
                 mapView.mapboxMap.loadStyle(Style.MAPBOX_STREETS)
 
-                mapView.mapboxMap.subscribeMapLoaded(mapLoadedCallback as (MapLoaded) -> Unit)
+                val mapLoadedCallback = { mapLoaded: MapLoaded ->
+                    LAYER_IDS += mapView.mapboxMap.styleLayers.map { layer -> layer.id }.filter { layerId -> layerId.startsWith("road") }
+                }
+                mapView.mapboxMap.subscribeMapLoaded(mapLoadedCallback)
 
+//                Add the users location to the map
                 mapView.location.updateSettings {
                     locationPuck = locationIndicator
                     enabled = true
@@ -168,28 +168,45 @@ fun GamePlay(
                 mapView.location.addOnIndicatorPositionChangedListener { usersCurrentLocation = it }
                 mapViewportState.transitionToFollowPuckState()
             }
+
+//            Updating the food circles on the map at 3 second intervals
             MapEffect(Unit) { mapView ->
                 while (true) {
-                    delay(1500)
+                    delay(3000)
 
-                    val roadLayerId = "road-street"
-
+//                    Only calculate and render circles on the users viewable area of the map
                     val screenBox = ScreenBox(
                         ScreenCoordinate(0.0, 0.0),
                         ScreenCoordinate(mapView.width.toDouble(), mapView.height.toDouble())
                     )
 
+//                    Get all the road geometry (LineStrings and MultiLineStrings)
                     val roadFeatures = mapView.mapboxMap.queryRenderedFeatures(
                         RenderedQueryGeometry(screenBox),
-                        RenderedQueryOptions(listOf(roadLayerId), null)
+                        RenderedQueryOptions(LAYER_IDS, null)
                     )
-
                     val roadFeaturesResult = roadFeatures.getValueOrElse { emptyList() }
 
+//                    Initialise a list to hold all the Points where the circles will go and fill
+//                    with Point Features to be added to the GeoJSON data
+                    val foodFeatures = emptyList<Feature>().toMutableList()
                     roadFeaturesResult.forEach { feature ->
                         val geometry = feature.queriedFeature.feature.geometry()
-                        Toast.makeText(ctx, "Got geo: $geometry", Toast.LENGTH_LONG).show()
+                        when (geometry) {
+                            is LineString -> {
+                                val foodFeatureCollection = FoodCalculator.samplePointsFromLineString(geometry)
+                                foodFeatures += foodFeatureCollection
+                            }
+                            is MultiLineString -> {
+                                geometry.lineStrings().forEach { lineString ->
+                                    val foodFeatureCollection = FoodCalculator.samplePointsFromLineString(lineString)
+                                    foodFeatures += foodFeatureCollection
+                                }
+                            }
+                        }
                     }
+//                    Update source data
+                    geoJsonSource.data = GeoJSONData(foodFeatures)
                 }
             }
         }
