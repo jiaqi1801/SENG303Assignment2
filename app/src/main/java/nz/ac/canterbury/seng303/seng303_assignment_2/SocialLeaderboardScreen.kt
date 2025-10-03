@@ -11,8 +11,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -20,9 +23,16 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 
 @Composable
 fun SocialLeaderboardScreen(navController: NavController) {
+    val context = LocalContext.current
+    val db = AppDatabase.getInstance(context)
+    val userDao = db.userDao()
+    val users by db.userDao()
+        .getAll()
+        .collectAsState(initial = emptyList())
+
     LazyColumn {
         items(
-            items = User.getUsers()
+            items = users.sortedByDescending { it.uid }
         ) { user ->
             UserItem(navController, user)
             HorizontalDivider()
@@ -48,13 +58,13 @@ fun UserItem(
                 .fillMaxWidth()
         ) {
             Text(
-                text = user.name,
+                text = user.uid.toString(),
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = user.distance.toString(),
+                text = user.firstName,
                 style = MaterialTheme.typography.bodyLarge
             )
         }

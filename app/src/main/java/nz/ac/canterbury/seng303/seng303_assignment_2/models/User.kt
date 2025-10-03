@@ -1,31 +1,12 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.models
 
-import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
+@Entity
 data class User(
-    val id: Int,
-    val name: String,
-    val distance: Int
-) {
-    companion object {
-        fun getUsers(): List<User> {
-            return listOf(
-                User(
-                    1,
-                    "Anh",
-                    30
-                ),
-                User(
-                    2,
-                    "John",
-                    25
-                ),
-                User(
-                    3,
-                    "Jane",
-                    20
-                )
-            )
-        }
-    }
-}
+    @PrimaryKey val uid: Int,
+    @ColumnInfo(name = "first_name") val firstName: String,
+    @ColumnInfo(name = "last_name") val lastName: String
+)
