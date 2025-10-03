@@ -11,13 +11,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.mapbox.maps.MapView
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 
 class MainActivity : ComponentActivity() {
+
     private lateinit var locationPermission: LocationPermission
     private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private lateinit var mapView: MapView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

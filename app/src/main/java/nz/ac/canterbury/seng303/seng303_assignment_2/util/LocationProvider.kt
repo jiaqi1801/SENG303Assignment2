@@ -20,7 +20,7 @@ class LocationProvider(ctx: Context, private val fusedLocationClient: FusedLocat
         override fun onLocationResult(p0: LocationResult) {
             super.onLocationResult(p0)
             for (location in p0.locations) {
-                Toast.makeText(ctx, "Got location $location", Toast.LENGTH_LONG).show()
+//                Toast.makeText(ctx, "Got location $location", Toast.LENGTH_LONG).show()
             }
         }
     }
