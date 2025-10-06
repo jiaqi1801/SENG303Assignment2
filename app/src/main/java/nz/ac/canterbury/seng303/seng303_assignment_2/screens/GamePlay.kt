@@ -2,26 +2,29 @@ package nz.ac.canterbury.seng303.seng303_assignment_2.screens
 
 import android.Manifest
 import android.content.pm.PackageManager.PERMISSION_GRANTED
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.location.FusedLocationProviderClient
-import com.mapbox.geojson.Feature
-import com.mapbox.geojson.LineString
-import com.mapbox.geojson.MultiLineString
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapLoaded
 import com.mapbox.maps.MapboxExperimental
@@ -42,9 +45,9 @@ import com.mapbox.maps.plugin.LocationPuck3D
 import com.mapbox.maps.plugin.PuckBearing
 import com.mapbox.maps.plugin.locationcomponent.location
 import kotlinx.coroutines.delay
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.FoodCalculator
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
-import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationProvider
 
 var LAYER_IDS = emptyList<String>()
 
@@ -58,7 +61,7 @@ fun GamePlay(
     val ctx = LocalContext.current
 
 //    ===================== Set up location permissions call back functions =====================
-    val locationProvider = LocationProvider(ctx, fusedLocationClient)
+//    val locationProvider = LocationProvider(ctx, fusedLocationClient)
 
     locationPermission.permissionGrantedCallback = {
         if (ActivityCompat.checkSelfPermission(
@@ -70,12 +73,8 @@ fun GamePlay(
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) == PERMISSION_GRANTED
         ) {
-            locationProvider.startLocationUpdates()
+//            locationProvider.startLocationUpdates()
         }
-    }
-
-    locationPermission.permissionDeniedCallback = {
-        Toast.makeText(ctx, "Denied", Toast.LENGTH_LONG).show()
     }
 
 //    If location permission is already granted, start monitoring location.
@@ -89,7 +88,7 @@ fun GamePlay(
             Manifest.permission.ACCESS_COARSE_LOCATION
         ) == PERMISSION_GRANTED
     ) {
-        locationProvider.startLocationUpdates()
+//        locationProvider.startLocationUpdates()
     } else {
         locationPermission.requestPermission()
     }
@@ -137,6 +136,12 @@ fun GamePlay(
             .fillMaxSize()
             .border(BorderStroke(1.dp, Color.Gray))
     ) {
+
+        ResetCameraTargetButton(Modifier.align(Alignment.BottomEnd)) {
+            mapViewportState.transitionToFollowPuckState()
+        }
+
+
         MapboxMap(
             Modifier.fillMaxSize(),
             mapViewportState = mapViewportState
@@ -144,7 +149,7 @@ fun GamePlay(
 //            Add a layer to render circles (for the food)
             CircleLayer(
                 sourceState = geoJsonSource,
-                layerId = "my-circle-layer",
+                layerId = "pacman-food-layer",
             ) {
                 circleColor = ColorValue(Color(0xFFFF73D6))
             }
@@ -154,7 +159,8 @@ fun GamePlay(
                 mapView.mapboxMap.loadStyle(Style.MAPBOX_STREETS)
 
                 val mapLoadedCallback = { mapLoaded: MapLoaded ->
-                    LAYER_IDS += mapView.mapboxMap.styleLayers.map { layer -> layer.id }.filter { layerId -> layerId.startsWith("road") }
+                    LAYER_IDS += mapView.mapboxMap.styleLayers.map { layer -> layer.id }
+                        .filter { layerId -> layerId.startsWith("road") }
                 }
                 mapView.mapboxMap.subscribeMapLoaded(mapLoadedCallback)
 
@@ -187,29 +193,31 @@ fun GamePlay(
                     )
                     val roadFeaturesResult = roadFeatures.getValueOrElse { emptyList() }
 
-//                    Initialise a list to hold all the Points where the circles will go and fill
-//                    with Point Features to be added to the GeoJSON data
-                    val foodFeatures = emptyList<Feature>().toMutableList()
-                    roadFeaturesResult.forEach { feature ->
-                        val geometry = feature.queriedFeature.feature.geometry()
-                        when (geometry) {
-                            is LineString -> {
-                                val foodFeatureCollection = FoodCalculator.samplePointsFromLineString(geometry)
-                                foodFeatures += foodFeatureCollection
-                            }
-                            is MultiLineString -> {
-                                geometry.lineStrings().forEach { lineString ->
-                                    val foodFeatureCollection = FoodCalculator.samplePointsFromLineString(lineString)
-                                    foodFeatures += foodFeatureCollection
-                                }
-                            }
-                        }
-                    }
 //                    Update source data
-                    geoJsonSource.data = GeoJSONData(foodFeatures)
+                    geoJsonSource.data =
+                        GeoJSONData(FoodCalculator.getPointsFromRoadFeature(roadFeaturesResult))
                 }
             }
         }
+    }
+}
+
+@Composable
+fun ResetCameraTargetButton(modifier: Modifier, onClick: () -> Unit) {
+    FloatingActionButton(
+        onClick = { onClick() },
+        modifier = modifier
+            .padding(24.dp)
+            .zIndex(5.0F)
+            .size(56.dp)
+    ) {
+        Icon(
+            painter = painterResource(
+                id = R.drawable.location_crosshairs_svgrepo_com
+            ),
+            contentDescription = "Location target button",
+            modifier = Modifier.size(45.dp)
+        )
     }
 }
 

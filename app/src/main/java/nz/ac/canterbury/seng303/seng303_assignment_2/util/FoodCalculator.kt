@@ -2,17 +2,21 @@ package nz.ac.canterbury.seng303.seng303_assignment_2.util
 
 import com.mapbox.geojson.Feature
 import com.mapbox.geojson.LineString
+import com.mapbox.geojson.MultiLineString
+import com.mapbox.maps.QueriedRenderedFeature
 import com.mapbox.turf.TurfConstants
 import com.mapbox.turf.TurfMeasurement
 
+/**
+ * Sorry for the dumb name didn't know what to call this lol.
+ */
 class FoodCalculator() {
-    
-//    Spacing between foods in metres
+
+    //    Spacing between foods in metres
     private val INTERVAL_M = 30
 
     companion object {
-        fun samplePointsFromLineString(lineString: LineString): List<Feature> {
-
+        private fun samplePointsFromLineString(lineString: LineString): List<Feature> {
             val instance = FoodCalculator()
 
             val coordinates = lineString.coordinates()
@@ -30,8 +34,8 @@ class FoodCalculator() {
                 while (distance < segment) {
                     val point = TurfMeasurement.along(
                         LineString.fromLngLats(listOf(start, end)),
-                        distance / 1000.0, // km
-                        TurfConstants.UNIT_KILOMETERS
+                        distance,
+                        TurfConstants.UNIT_METERS
                     )
                     sampledPoints.add(Feature.fromGeometry(point))
                     distance += instance.INTERVAL_M
@@ -40,6 +44,30 @@ class FoodCalculator() {
             }
 
             return sampledPoints
+        }
+
+        fun getPointsFromRoadFeature(roadFeaturesResult: List<QueriedRenderedFeature>): List<Feature> {
+            val foodFeatures = emptyList<Feature>().toMutableList()
+
+            roadFeaturesResult.forEach { feature ->
+                val geometry = feature.queriedFeature.feature.geometry()
+                when (geometry) {
+                    is LineString -> {
+                        val foodFeatureCollection =
+                            samplePointsFromLineString(geometry)
+                        foodFeatures += foodFeatureCollection
+                    }
+
+                    is MultiLineString -> {
+                        geometry.lineStrings().forEach { lineString ->
+                            val foodFeatureCollection =
+                                samplePointsFromLineString(lineString)
+                            foodFeatures += foodFeatureCollection
+                        }
+                    }
+                }
+            }
+            return foodFeatures
         }
     }
 
