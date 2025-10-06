@@ -14,27 +14,47 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.modifier.modifierLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.MutableCreationExtras
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.Dispatchers
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
         setContent {
             Seng303assignment2Theme {
+                val appDatabase = AppDatabase.getInstance(applicationContext)
+                val userDao = appDatabase.userDao()
+                val userRepository = UserRepository(Dispatchers.IO, userDao)
                 val navController = rememberNavController()
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
                 val context = LocalContext.current
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
                         NavHost(navController = navController, startDestination = "Leaderboard") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController)
+                            }
+                            composable("SignIn") {
+                                val extras = MutableCreationExtras().apply {
+                                    set(SignInViewModel.USER_REPOSITORY, userRepository)
+                                }
+
+                                val viewModel: SignInViewModel = viewModel(
+                                    factory = SignInViewModel.Factory,
+                                    extras = extras,
+                                )
                             }
                         }
                     }
