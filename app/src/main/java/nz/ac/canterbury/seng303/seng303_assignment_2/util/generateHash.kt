@@ -3,7 +3,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-const val ALGORITHM = "PBEwithHmacSHA512AndAES_256"
+const val ALGORITHM = "PBKDF2withHmacSHA512"
 const val ITERATIONS = 120_000
 
 const val SALT_LENGTH = 16
@@ -15,10 +15,10 @@ fun generateHash(password: String): UserCredentials {
     val keyFactory = SecretKeyFactory.getInstance(ALGORITHM)
     val saltArray = ByteArray(SALT_LENGTH)
     SecureRandom().nextBytes(saltArray)
-    val keySpec = PBEKeySpec(password.toCharArray(), saltArray,  ITERATIONS)
+    val keySpec = PBEKeySpec(password.toCharArray(), saltArray,  ITERATIONS, 256)
     val secretKey = keyFactory.generateSecret(keySpec)
     keySpec.clearPassword()
-    val userCredentials: UserCredentials = UserCredentials(secretKey.toString(), keySpec.salt.toHexString())
+    val userCredentials: UserCredentials = UserCredentials(secretKey.encoded.toHexString(), keySpec.salt.toHexString())
     return userCredentials
 }
 

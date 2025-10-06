@@ -23,6 +23,8 @@ interface UserDao {
     @Insert
     fun insertAll(vararg users: User)
 
+    @Query("DELETE FROM user")
+    fun deleteAll(): Unit
     @Delete
     fun delete(user: User)
 
