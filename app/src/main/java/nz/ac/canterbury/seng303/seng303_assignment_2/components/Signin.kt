@@ -13,13 +13,20 @@ import java.security.SecureRandom
 
 
 @Composable
-fun SignInComponent(userRepository: UserRepository) {
-
+fun SignInComponent(userNameField: String,
+                    updateUserName: (value: String)-> Unit,
+                    passwordField: String,
+                    updatePasswordField: (value: String) -> Unit,
+                    submitAccountForm: () -> Unit) {
 
     return Column () {
-        TextField(viewModel.userName,
-                    onValueChange = {viewModel.updateUserName(it)})
-        TextField(viewModel.userName,
-            onValueChange = {viewModel.updateUserName(it)})
+                TextField(userNameField,
+                    onValueChange = {it -> updateUserName(it)})
+
+                TextField(passwordField,
+                    onValueChange = {it -> updatePasswordField(it)})
     }
 }
+
+
+
