@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.modifier.modifierLocalOf
 import androidx.compose.ui.platform.LocalContext
@@ -23,13 +21,19 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.Dispatchers
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var locationPermission: LocationPermission
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
+        locationPermission = LocationPermission.create(this)
         setContent {
             Seng303assignment2Theme {
                 val appDatabase = AppDatabase.getInstance(applicationContext)
