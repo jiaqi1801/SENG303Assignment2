@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.screens
 
 import android.Manifest
-import android.content.pm.PackageManager.PERMISSION_GRANTED
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -24,7 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityCompat
-import com.google.android.gms.location.FusedLocationProviderClient
+import androidx.core.content.PermissionChecker.PERMISSION_DENIED
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapLoaded
 import com.mapbox.maps.MapboxExperimental
@@ -55,41 +54,21 @@ var LAYER_IDS = emptyList<String>()
 @OptIn(MapboxExperimental::class)
 @Composable
 fun GamePlay(
-    locationPermission: LocationPermission,
-    fusedLocationClient: FusedLocationProviderClient
+    locationPermission: LocationPermission
 ) {
     val ctx = LocalContext.current
 
-//    ===================== Set up location permissions call back functions =====================
-//    val locationProvider = LocationProvider(ctx, fusedLocationClient)
+//    ============================= Request location permission =============================
 
-    locationPermission.permissionGrantedCallback = {
-        if (ActivityCompat.checkSelfPermission(
-                ctx,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PERMISSION_GRANTED
-            || ActivityCompat.checkSelfPermission(
-                ctx,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PERMISSION_GRANTED
-        ) {
-//            locationProvider.startLocationUpdates()
-        }
-    }
-
-//    If location permission is already granted, start monitoring location.
-//    Otherwise request permission.
     if (ActivityCompat.checkSelfPermission(
             ctx,
             Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PERMISSION_GRANTED
-        || ActivityCompat.checkSelfPermission(
+        ) == PERMISSION_DENIED
+        && ActivityCompat.checkSelfPermission(
             ctx,
             Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PERMISSION_GRANTED
+        ) == PERMISSION_DENIED
     ) {
-//        locationProvider.startLocationUpdates()
-    } else {
         locationPermission.requestPermission()
     }
 
@@ -140,7 +119,6 @@ fun GamePlay(
         ResetCameraTargetButton(Modifier.align(Alignment.BottomEnd)) {
             mapViewportState.transitionToFollowPuckState()
         }
-
 
         MapboxMap(
             Modifier.fillMaxSize(),

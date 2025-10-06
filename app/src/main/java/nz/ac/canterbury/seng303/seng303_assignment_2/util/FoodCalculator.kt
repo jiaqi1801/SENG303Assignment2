@@ -8,7 +8,8 @@ import com.mapbox.turf.TurfConstants
 import com.mapbox.turf.TurfMeasurement
 
 /**
- * Sorry for the dumb name didn't know what to call this lol.
+ * Provides methods to calculate the locations of pacman food/pellets on the map, and
+ * converts them into Features.
  */
 class FoodCalculator() {
 
