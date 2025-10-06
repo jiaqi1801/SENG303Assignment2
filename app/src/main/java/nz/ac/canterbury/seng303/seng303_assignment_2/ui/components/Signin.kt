@@ -25,7 +25,7 @@ fun SignInComponent(userNameField: String,
 
                 TextField(passwordField,
                     onValueChange = {it -> updatePasswordField(it)})
-    }
+        }
 }
 
 
