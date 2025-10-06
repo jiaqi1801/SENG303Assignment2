@@ -11,11 +11,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 
-class SignInViewModel(private val userRepository: UserRepository) : ViewModel() {
+class SignInViewModel(private val userRepository: UserRepository,
+                      private val navController: NavController) : ViewModel() {
     var userName by mutableStateOf("")
         private set
     var password by mutableStateOf("")
@@ -40,18 +42,24 @@ class SignInViewModel(private val userRepository: UserRepository) : ViewModel() 
 
 
     fun submitForm() {
-        viewModelScope.launch(Dispatchers.IO) {
-            // TO DO
+        viewModelScope.launch(Dispatchers.Main) {
+            val resultOfValidation = userRepository.validateHashedPassword(userName, password)
+            if (resultOfValidation) {
+                navController.navigate("Leaderboard")
+            }
         }
     }
     companion object {
         val USER_REPOSITORY = object : CreationExtras.Key<UserRepository> {}
+        val NAV_CONTROLLER = object : CreationExtras.Key<NavController> {}
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val userRepository = this[USER_REPOSITORY] as UserRepository
+                val navController = this[NAV_CONTROLLER] as NavController
                 SignInViewModel(
                     userRepository = userRepository,
+                    navController =  navController
                 )
             }
         }
