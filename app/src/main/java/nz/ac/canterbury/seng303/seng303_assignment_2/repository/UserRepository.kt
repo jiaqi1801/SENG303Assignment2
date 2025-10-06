@@ -2,8 +2,7 @@ package nz.ac.canterbury.seng303.seng303_assignment_2.repository
 
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
-import nz.ac.canterbury.seng303.seng303_assignment_2.utils.UserCredentials
-import nz.ac.canterbury.seng303.seng303_assignment_2.utils.comparePassword
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.comparePassword
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 

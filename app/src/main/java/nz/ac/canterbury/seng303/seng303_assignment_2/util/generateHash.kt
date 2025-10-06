@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng303.seng303_assignment_2.utils
+package nz.ac.canterbury.seng303.seng303_assignment_2.util
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
