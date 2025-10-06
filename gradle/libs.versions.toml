@@ -39,6 +39,7 @@ maps-compose-ndk27 = { module = "com.mapbox.extension:maps-compose-ndk27", versi
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation"}
 
 [plugins]
+android-room = {id = 'androidx.room'}
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
