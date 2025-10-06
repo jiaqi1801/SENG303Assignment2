@@ -32,9 +32,12 @@ class MainActivity : ComponentActivity() {
                 val context = LocalContext.current
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
-                        NavHost(navController = navController, startDestination = "Leaderboard") {
+                        NavHost(navController = navController, startDestination = "FriendList") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController)
+                            }
+                            composable("FriendList") {
+                                FriendListScreen(navController, 1)
                             }
                         }
                     }
