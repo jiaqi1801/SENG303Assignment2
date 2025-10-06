@@ -93,16 +93,13 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-<<<<<<< HEAD
     implementation(libs.androidx.navigation.runtime.android)
     implementation(libs.androidx.navigation.compose.android)
 
-=======
     implementation(libs.android.ndk27)
     implementation(libs.maps.compose.ndk27)
     implementation(libs.play.services.location)
     implementation(libs.mapbox.sdk.turf)
->>>>>>> main
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
