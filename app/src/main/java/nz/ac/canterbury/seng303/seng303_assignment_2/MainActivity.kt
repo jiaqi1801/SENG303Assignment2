@@ -29,6 +29,8 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
+import nz.ac.canterbury.seng303.seng303_assignment_2.view.SignInComponent
+import kotlin.math.sign
 
 class MainActivity : ComponentActivity() {
 
@@ -51,13 +53,23 @@ class MainActivity : ComponentActivity() {
         setContent {
             Seng303assignment2Theme {
                 val context = LocalContext.current
+                val navController = rememberNavController()
                 val appDatabase = AppDatabase.getInstance(applicationContext)
                 val userDao = appDatabase.userDao()
                 val userRepository = UserRepository(Dispatchers.IO, userDao)
                 loadSampleData(userRepository)
-                val navController = rememberNavController()
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
+
+                val extras = MutableCreationExtras().apply {
+                    set(SignInViewModel.USER_REPOSITORY, userRepository)
+                    set(SignInViewModel.NAV_CONTROLLER, navController)
+                }
+
+                val signInViewModel: SignInViewModel = viewModel(
+                    factory = SignInViewModel.Factory,
+                    extras = extras
+                )
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
@@ -66,13 +78,11 @@ class MainActivity : ComponentActivity() {
                                 SocialLeaderboardScreen(navController)
                             }
                             composable("SignIn") {
-                                val extras = MutableCreationExtras().apply {
-                                    set(SignInViewModel.USER_REPOSITORY, userRepository)
-                                }
-
-                                val viewModel: SignInViewModel = viewModel(
-                                    factory = SignInViewModel.Factory,
-                                    extras = extras,
+                                SignInComponent(signInViewModel.userName,
+                                    {signInViewModel.updateUserName(it)},
+                                    signInViewModel.password,
+                                    {signInViewModel.updatePassword(it)},
+                                    submitAccountForm = { signInViewModel.submitForm()}
                                 )
                             }
                         }
