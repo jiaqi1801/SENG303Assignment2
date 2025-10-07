@@ -20,7 +20,7 @@ data class User(
                 generateHash("default"),
                 generateHash("default"),
                 generateHash("default")
-            ) // generate three password hashes with different salts
+            ) // generate three password hashes with different salts (giving different values)
             return listOf(
                 User(
                     1,

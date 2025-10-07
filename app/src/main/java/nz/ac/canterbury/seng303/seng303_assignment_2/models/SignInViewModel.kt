@@ -40,12 +40,21 @@ class SignInViewModel(private val userRepository: UserRepository,
         password = newPassword
     }
 
+    private fun resetViewModelState() {
+        updateUserName("")
+        updatePassword("")
+        updateUserCredentialsState(false)
+    }
+
 
     fun submitForm() {
         viewModelScope.launch(Dispatchers.Main) {
             val resultOfValidation = userRepository.validateHashedPassword(userName, password)
             if (resultOfValidation) {
+                resetViewModelState()
                 navController.navigate("Leaderboard")
+            } else {
+                updateUserCredentialsState(false)
             }
         }
     }
