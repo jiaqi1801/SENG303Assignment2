@@ -4,21 +4,15 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.sqlite.db.SupportSQLiteDatabase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.supervisorScope
-import kotlinx.coroutines.withContext
+import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
-import nz.ac.canterbury.seng303.seng303_assignment_2.util.generateHash
-import java.util.concurrent.Executors
 
-@Database(entities = [User::class], version = 1)
+@Database(entities = [User::class, Friend::class], version = 2)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
-
+    abstract fun friendDao(): FriendDao
     companion object {
     fun getInstance(context: Context): AppDatabase {
                 return Room.databaseBuilder(
@@ -29,6 +23,5 @@ abstract class AppDatabase : RoomDatabase() {
                     .build()
             }
         }
-
 
 }

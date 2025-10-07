@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.modifier.modifierLocalOf
 import androidx.compose.ui.platform.LocalContext
@@ -73,7 +75,7 @@ class MainActivity : ComponentActivity() {
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
-                        NavHost(navController = navController, startDestination = "SignIn") {
+                        NavHost(navController = navController, startDestination = "FriendList") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController)
                             }
@@ -84,6 +86,9 @@ class MainActivity : ComponentActivity() {
                                     {signInViewModel.updatePassword(it)},
                                     submitAccountForm = { signInViewModel.submitForm()}
                                 )
+                            }
+                            composable("FriendList") {
+                                FriendListScreen(navController, 1)
                             }
                         }
                     }
