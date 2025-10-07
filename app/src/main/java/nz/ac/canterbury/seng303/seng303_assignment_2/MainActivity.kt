@@ -14,11 +14,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.modifier.modifierLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,12 +34,14 @@ class MainActivity : ComponentActivity() {
                 val context = LocalContext.current
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
+                        val friendViewModel: FriendViewModel = viewModel()
+
                         NavHost(navController = navController, startDestination = "FriendList") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController)
                             }
                             composable("FriendList") {
-                                FriendListScreen(navController, 1)
+                                FriendListScreen(navController, 1, friendViewModel)
                             }
                         }
                     }
