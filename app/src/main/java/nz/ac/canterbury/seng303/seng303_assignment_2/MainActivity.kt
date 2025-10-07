@@ -75,9 +75,15 @@ class MainActivity : ComponentActivity() {
                     extras = extras
                 )
 
+                val friendViewModel: FriendViewModel = viewModel(
+                    factory = FriendViewModel.Factory,
+                    extras = MutableCreationExtras().apply {
+                        set(FriendViewModel.CONTEXT, context)
+                    }
+                )
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
-                        val friendViewModel: FriendViewModel = viewModel()
 
                         NavHost(navController = navController, startDestination = "FriendList") {
                             composable("Leaderboard") {
@@ -92,7 +98,11 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             composable("FriendList") {
-                                FriendListScreen(navController, 1, friendViewModel)
+                                FriendListScreen(
+                                    navController,
+                                    1,
+                                    friendViewModel
+                                )
                             }
                         }
                     }

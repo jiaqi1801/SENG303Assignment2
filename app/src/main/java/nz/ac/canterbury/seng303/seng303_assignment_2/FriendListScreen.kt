@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -45,9 +46,14 @@ import androidx.navigation.NavController
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
+import kotlin.math.exp
 
 @Composable
-fun FriendListScreen(navController: NavController, currentUserId: Int, friendViewModel: FriendViewModel) {
+fun FriendListScreen(
+    navController: NavController,
+    currentUserId: Int,
+    friendViewModel: FriendViewModel
+) {
     val textFieldState = rememberTextFieldState()
     val searchResults by friendViewModel.searchResults.collectAsState()
 
@@ -71,17 +77,22 @@ fun FriendListScreen(navController: NavController, currentUserId: Int, friendVie
         }
 
         item {
-            SimpleSearchBar(
-                textFieldState = textFieldState,
-                onSearch = { queryId ->
-                    friendViewModel.searchUsers(queryId, currentUserId)
-                },
-                searchResults = searchResults,
-                currentUserId = currentUserId,
-                onUserClick = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp, max = 200.dp)
+            ) {
+                SimpleSearchBar(
+                    textFieldState = textFieldState,
+                    onSearch = { queryId ->
+                        friendViewModel.searchUsers(queryId, currentUserId)
+                    },
+                    searchResults = searchResults,
+                    onUserClick = {
 
-                }
-            )
+                    }
+                )
+            }
         }
 
         items (
@@ -129,7 +140,6 @@ fun SimpleSearchBar(
     textFieldState: TextFieldState,
     onSearch: (Int) -> Unit,
     searchResults: List<User>,
-    currentUserId: Int,
     onUserClick: (User) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -138,7 +148,7 @@ fun SimpleSearchBar(
 
     Box(
         modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .semantics { isTraversalGroup = true }
     ) {
         SearchBar(
@@ -153,27 +163,29 @@ fun SimpleSearchBar(
                         val input = textFieldState.text.toString().toIntOrNull()
                         if (input != null) {
                             onSearch(input)
-                            expanded = true
+                            expanded = false
                         }
                     },
                     expanded = expanded,
                     onExpandedChange = { expanded = it },
-                    placeholder = { Text("Search by User ID") }
+                    placeholder = { Text("Search by User ID") },
                 )
             },
             expanded = expanded,
-            onExpandedChange = { expanded = it },
+            onExpandedChange = { expanded = it }
         ) {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                searchResults
-                    .filter { it.uid != currentUserId }
-                    .forEach { user ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 300.dp)
+            ) {
+                items(searchResults) { result ->
                     ListItem(
-                        headlineContent = { Text("${user.firstName} ${user.lastName}") },
-                        supportingContent = { Text("User ID: ${user.uid}") },
+                        headlineContent = { Text("${result.firstName} ${result.lastName}") },
+                        supportingContent = { Text("ID: ${result.uid}") },
                         modifier = Modifier
                             .clickable {
-                                onUserClick(user)
+                                textFieldState.edit { replace(0, length, result.uid.toString()) }
                                 expanded = false
                             }
                             .fillMaxWidth()
