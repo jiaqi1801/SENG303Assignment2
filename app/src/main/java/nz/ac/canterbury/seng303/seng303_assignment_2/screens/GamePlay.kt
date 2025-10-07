@@ -1,0 +1,202 @@
+package nz.ac.canterbury.seng303.seng303_assignment_2.screens
+
+import android.Manifest
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import androidx.core.app.ActivityCompat
+import androidx.core.content.PermissionChecker.PERMISSION_DENIED
+import com.mapbox.geojson.Point
+import com.mapbox.maps.MapLoaded
+import com.mapbox.maps.MapboxExperimental
+import com.mapbox.maps.RenderedQueryGeometry
+import com.mapbox.maps.RenderedQueryOptions
+import com.mapbox.maps.ScreenBox
+import com.mapbox.maps.ScreenCoordinate
+import com.mapbox.maps.Style
+import com.mapbox.maps.coroutine.queryRenderedFeatures
+import com.mapbox.maps.extension.compose.MapEffect
+import com.mapbox.maps.extension.compose.MapboxMap
+import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
+import com.mapbox.maps.extension.compose.style.ColorValue
+import com.mapbox.maps.extension.compose.style.layers.generated.CircleLayer
+import com.mapbox.maps.extension.compose.style.sources.GeoJSONData
+import com.mapbox.maps.extension.compose.style.sources.generated.rememberGeoJsonSourceState
+import com.mapbox.maps.plugin.LocationPuck3D
+import com.mapbox.maps.plugin.PuckBearing
+import com.mapbox.maps.plugin.locationcomponent.location
+import kotlinx.coroutines.delay
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.FoodCalculator
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
+
+var LAYER_IDS = emptyList<String>()
+
+
+@OptIn(MapboxExperimental::class)
+@Composable
+fun GamePlay(
+    locationPermission: LocationPermission
+) {
+    val ctx = LocalContext.current
+
+//    ============================= Request location permission =============================
+
+    if (ActivityCompat.checkSelfPermission(
+            ctx,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PERMISSION_DENIED
+        && ActivityCompat.checkSelfPermission(
+            ctx,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PERMISSION_DENIED
+    ) {
+        locationPermission.requestPermission()
+    }
+
+//  ================================= User location indicator =================================
+
+    val locationIndicator = LocationPuck3D(
+        modelUri = "asset://pacman/pacman_that_nobody_asked_for.glb",
+        modelScale = listOf(0.4f, 0.4f, 0.4f)
+    )
+
+//  ====================================== Remember stuff ======================================
+
+    val mapViewportState = rememberMapViewportState {
+        setCameraOptions {
+            zoom(2.0)
+            center(Point.fromLngLat(-98.0, 39.5))
+            pitch(0.0)
+            bearing(0.0)
+        }
+    }
+
+    var usersCurrentLocation by remember { mutableStateOf<Point?>(null) }
+
+//  =================================== Load in geo json file ===================================
+
+    var geoJsonString by remember { mutableStateOf("") }
+
+    // Read GeoJSON from assets
+    LaunchedEffect(Unit) {
+        geoJsonString = ctx.assets.open("food/food.geo.json").bufferedReader().use { it.readText() }
+    }
+
+    val geoJsonSource = rememberGeoJsonSourceState(sourceId = "my-geojson-source")
+
+    // Set data when geoJsonString is loaded
+    if (geoJsonString.isNotEmpty()) {
+        geoJsonSource.data = GeoJSONData(geoJsonString)
+    }
+
+//  ============================================ UI ============================================
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .border(BorderStroke(1.dp, Color.Gray))
+    ) {
+
+        ResetCameraTargetButton(Modifier.align(Alignment.BottomEnd)) {
+            mapViewportState.transitionToFollowPuckState()
+        }
+
+        MapboxMap(
+            Modifier.fillMaxSize(),
+            mapViewportState = mapViewportState
+        ) {
+//            Add a layer to render circles (for the food)
+            CircleLayer(
+                sourceState = geoJsonSource,
+                layerId = "pacman-food-layer",
+            ) {
+                circleColor = ColorValue(Color(0xFFFF73D6))
+            }
+
+//            One off effect, set up for maps
+            MapEffect(Unit) { mapView ->
+                mapView.mapboxMap.loadStyle(Style.MAPBOX_STREETS)
+
+                val mapLoadedCallback = { mapLoaded: MapLoaded ->
+                    LAYER_IDS += mapView.mapboxMap.styleLayers.map { layer -> layer.id }
+                        .filter { layerId -> layerId.startsWith("road") }
+                }
+                mapView.mapboxMap.subscribeMapLoaded(mapLoadedCallback)
+
+//                Add the users location to the map
+                mapView.location.updateSettings {
+                    locationPuck = locationIndicator
+                    enabled = true
+                    puckBearing = PuckBearing.HEADING
+                    puckBearingEnabled = true
+                }
+                mapView.location.addOnIndicatorPositionChangedListener { usersCurrentLocation = it }
+                mapViewportState.transitionToFollowPuckState()
+            }
+
+//            Updating the food circles on the map at 3 second intervals
+            MapEffect(Unit) { mapView ->
+                while (true) {
+                    delay(3000)
+
+//                    Only calculate and render circles on the users viewable area of the map
+                    val screenBox = ScreenBox(
+                        ScreenCoordinate(0.0, 0.0),
+                        ScreenCoordinate(mapView.width.toDouble(), mapView.height.toDouble())
+                    )
+
+//                    Get all the road geometry (LineStrings and MultiLineStrings)
+                    val roadFeatures = mapView.mapboxMap.queryRenderedFeatures(
+                        RenderedQueryGeometry(screenBox),
+                        RenderedQueryOptions(LAYER_IDS, null)
+                    )
+                    val roadFeaturesResult = roadFeatures.getValueOrElse { emptyList() }
+
+//                    Update source data
+                    geoJsonSource.data =
+                        GeoJSONData(FoodCalculator.getPointsFromRoadFeature(roadFeaturesResult))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ResetCameraTargetButton(modifier: Modifier, onClick: () -> Unit) {
+    FloatingActionButton(
+        onClick = { onClick() },
+        modifier = modifier
+            .padding(24.dp)
+            .zIndex(5.0F)
+            .size(56.dp)
+    ) {
+        Icon(
+            painter = painterResource(
+                id = R.drawable.location_crosshairs_svgrepo_com
+            ),
+            contentDescription = "Location target button",
+            modifier = Modifier.size(45.dp)
+        )
+    }
+}
+
+

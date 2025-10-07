@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserCredentials
 
 @Dao
 interface UserDao {
@@ -21,6 +22,11 @@ interface UserDao {
     @Insert
     fun insertAll(vararg users: User)
 
+    @Query("DELETE FROM user")
+    fun deleteAll(): Unit
     @Delete
     fun delete(user: User)
+
+    @Query(value = "SELECT hashed_password AS hashedPassword, salt FROM user WHERE username = :userName")
+    suspend fun getUserStoredCredentials(userName: String): UserCredentials
 }

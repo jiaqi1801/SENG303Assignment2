@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme
 
+
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -52,7 +53,7 @@ fun Seng303assignment2Theme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = typography,
         content = content
     )
 }

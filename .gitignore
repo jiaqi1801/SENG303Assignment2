@@ -1,5 +1,7 @@
 *.iml
+.kotlin
 .gradle
+.env
 /local.properties
 # Android Studio
 .idea/*
