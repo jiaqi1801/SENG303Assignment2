@@ -9,7 +9,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 
-@Database(entities = [User::class, Friend::class], version = 2)
+@Database(entities = [User::class, Friend::class], version = 3)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun friendDao(): FriendDao
@@ -20,6 +20,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "database-name"
                     )
+                    .fallbackToDestructiveMigration(true)
                     .build()
             }
         }
