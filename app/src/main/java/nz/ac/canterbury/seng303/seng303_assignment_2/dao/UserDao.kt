@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserCredentials
@@ -29,4 +30,10 @@ interface UserDao {
 
     @Query(value = "SELECT hashed_password AS hashedPassword, salt FROM user WHERE username = :userName")
     suspend fun getUserStoredCredentials(userName: String): UserCredentials
+
+    @Query("UPDATE user SET distance = :distance WHERE uid = :userId")
+    suspend fun updateDistance(userId: Int, distance: Float)
+
+    @Query("SELECT distance FROM user WHERE uid = :userId")
+    fun getDistance(userId: Int): Flow<Double>
 }

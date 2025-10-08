@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.repository
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
@@ -22,5 +23,13 @@ class UserRepository(private val defaultContext: CoroutineContext,
             userDao.deleteAll()
             userDao.insertAll(*sampleUsers.toTypedArray())
         }
+    }
+
+    suspend fun updateDistance(userId: Int, distance: Float) {
+        userDao.updateDistance(userId, distance)
+    }
+
+    fun getDistance(userId: Int): Flow<Double> {
+        return userDao.getDistance(userId)
     }
 }
