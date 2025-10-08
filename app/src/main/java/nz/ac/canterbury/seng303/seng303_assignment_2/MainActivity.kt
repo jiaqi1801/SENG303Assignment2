@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
-                        NavHost(navController = navController, startDestination = "FriendList") {
+                        NavHost(navController = navController, startDestination = "Leaderboard") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController)
                             }
@@ -96,6 +96,9 @@ class MainActivity : ComponentActivity() {
                                     {signInViewModel.updatePassword(it)},
                                     submitAccountForm = { signInViewModel.submitForm()}
                                 )
+                            }
+                            composable("GamePlay") {
+                                GamePlay(locationPermission)
                             }
                             composable("FriendList") {
                                 FriendListScreen(

@@ -51,16 +51,7 @@ fun SocialLeaderboardScreen(navController: NavController) {
         items (
             items = users.sortedByDescending { it.uid }
         ) { user ->
-            var visible by remember { mutableStateOf(true) }
-            LaunchedEffect(Unit) {
-                visible = true
-            }
-            AnimatedVisibility(
-                visible = visible,
-                enter = fadeIn() + slideInHorizontally()
-            ) {
-                UserItem(navController, user)
-            }
+            UserItem(navController, user)
             HorizontalDivider()
         }
     }
