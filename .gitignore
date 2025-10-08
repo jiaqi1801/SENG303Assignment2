@@ -1,4 +1,5 @@
 *.iml
+.kotlin
 .gradle
 .env
 /local.properties
