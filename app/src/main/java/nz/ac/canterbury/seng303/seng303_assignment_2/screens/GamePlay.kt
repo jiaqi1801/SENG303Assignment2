@@ -1,6 +1,12 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.screens
 
 import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.os.Looper
+import android.widget.Toast
+import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -9,11 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +33,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityCompat
 import androidx.core.content.PermissionChecker.PERMISSION_DENIED
+import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.Priority
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapLoaded
 import com.mapbox.maps.MapboxExperimental
@@ -54,9 +69,78 @@ var LAYER_IDS = emptyList<String>()
 @OptIn(MapboxExperimental::class)
 @Composable
 fun GamePlay(
-    locationPermission: LocationPermission
+    locationPermission: LocationPermission,
+    fusedLocationProvider: FusedLocationProviderClient
 ) {
     val ctx = LocalContext.current
+
+//    ============================== Set up location provider ==============================
+
+    var userDistanceTravelledKM by rememberSaveable { mutableFloatStateOf(0F) }
+    var usersCurrentLocation by remember { mutableStateOf<Point?>(null) }
+
+    val locationReq =
+        LocationRequest.Builder(1000).setPriority(Priority.PRIORITY_HIGH_ACCURACY).build()
+
+    val locationCallback = object : LocationCallback() {
+        override fun onLocationResult(p0: LocationResult) {
+            super.onLocationResult(p0)
+            val location = p0.lastLocation
+            if (location != null) {
+                if (usersCurrentLocation == null) {
+                    usersCurrentLocation = Point.fromLngLat(location.longitude, location.latitude)
+                }
+
+                val previousLocation = Location("previous")
+                val nextLocation = location
+                previousLocation.latitude = usersCurrentLocation!!.latitude()
+                previousLocation.longitude = usersCurrentLocation!!.longitude()
+
+                val distanceTravelledKM = previousLocation.distanceTo(nextLocation) / 1000F
+
+                if (distanceTravelledKM > 0.01F && distanceTravelledKM < 1F && location.accuracy < 10F && location.speed > 0.5F) {
+                    Toast.makeText(ctx, "Got location $location", Toast.LENGTH_LONG).show()
+                    userDistanceTravelledKM += distanceTravelledKM
+                    usersCurrentLocation = Point.fromLngLat(location.longitude, location.latitude)
+                }
+            }
+        }
+    }
+
+    @RequiresPermission(anyOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
+    fun startLocationUpdates() {
+        if (ActivityCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+            || ActivityCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            fusedLocationProvider.requestLocationUpdates(
+                locationReq,
+                locationCallback,
+                Looper.getMainLooper()
+            )
+        }
+    }
+
+//    ===================== Set up location permissions call back functions =====================
+
+    locationPermission.permissionGrantedCallback = {
+        if (ActivityCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PERMISSION_GRANTED
+            || ActivityCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PERMISSION_GRANTED
+        ) {
+            startLocationUpdates()
+        }
+    }
 
 //    ============================= Request location permission =============================
 
@@ -70,6 +154,8 @@ fun GamePlay(
         ) == PERMISSION_DENIED
     ) {
         locationPermission.requestPermission()
+    } else {
+        startLocationUpdates()
     }
 
 //  ================================= User location indicator =================================
@@ -89,8 +175,6 @@ fun GamePlay(
             bearing(0.0)
         }
     }
-
-    var usersCurrentLocation by remember { mutableStateOf<Point?>(null) }
 
 //  =================================== Load in geo json file ===================================
 
@@ -120,6 +204,8 @@ fun GamePlay(
             mapViewportState.transitionToFollowPuckState()
         }
 
+        DistanceCounter(ctx, userDistanceTravelledKM, Modifier.align(Alignment.BottomStart))
+
         MapboxMap(
             Modifier.fillMaxSize(),
             mapViewportState = mapViewportState
@@ -140,6 +226,7 @@ fun GamePlay(
                     LAYER_IDS += mapView.mapboxMap.styleLayers.map { layer -> layer.id }
                         .filter { layerId -> layerId.startsWith("road") }
                 }
+
                 mapView.mapboxMap.subscribeMapLoaded(mapLoadedCallback)
 
 //                Add the users location to the map
@@ -149,7 +236,6 @@ fun GamePlay(
                     puckBearing = PuckBearing.HEADING
                     puckBearingEnabled = true
                 }
-                mapView.location.addOnIndicatorPositionChangedListener { usersCurrentLocation = it }
                 mapViewportState.transitionToFollowPuckState()
             }
 
@@ -197,6 +283,17 @@ fun ResetCameraTargetButton(modifier: Modifier, onClick: () -> Unit) {
             modifier = Modifier.size(45.dp)
         )
     }
+}
+
+@Composable
+fun DistanceCounter(ctx: Context, distance: Float, modifier: Modifier) {
+    Text(
+        text = ctx.getString(R.string.distance, distance),
+        modifier = modifier
+            .padding(24.dp)
+            .zIndex(5F),
+        color = Color(0xFF000000)
+    )
 }
 
 

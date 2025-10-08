@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">seng303-assignment-2</string>
+    <string name="distance">Distance: %1$.2f km</string>
 </resources>
