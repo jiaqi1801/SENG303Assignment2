@@ -55,6 +55,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.databinding.compiler)
     val room_version = "2.8.1"
 
 
