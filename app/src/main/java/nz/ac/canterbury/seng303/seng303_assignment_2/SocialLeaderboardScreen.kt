@@ -35,6 +35,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat.getSystemService
 import androidx.navigation.NavController
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.NotificationHelper
 
 @Composable
 fun SocialLeaderboardScreen(navController: NavController) {
@@ -44,6 +45,15 @@ fun SocialLeaderboardScreen(navController: NavController) {
     val users by db.userDao()
         .getAll()
         .collectAsState(initial = emptyList())
+
+    LaunchedEffect(Unit) {
+        val helper = NotificationHelper(context)
+        helper.showNotification(
+            context,
+            title = "Test Notification",
+            content = "Notifications working!"
+        )
+    }
 
     LazyColumn {
         item {

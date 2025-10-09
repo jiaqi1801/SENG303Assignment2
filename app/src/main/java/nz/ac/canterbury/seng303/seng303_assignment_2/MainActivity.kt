@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.modifier.modifierLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -34,6 +37,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.view.SignInComponent
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 import kotlin.math.sign
 
 class MainActivity : ComponentActivity() {
@@ -51,8 +55,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                0
+            )
+        }
+
         locationPermission = LocationPermission.create(this)
         setContent {
             Seng303assignment2Theme {
@@ -79,6 +91,14 @@ class MainActivity : ComponentActivity() {
                     factory = FriendViewModel.Factory,
                     extras = MutableCreationExtras().apply {
                         set(FriendViewModel.CONTEXT, context)
+                    }
+                )
+
+                val socialLeaderboardViewModel: SocialLeaderboardViewModel = viewModel(
+                    factory = SocialLeaderboardViewModel.Factory,
+                    extras = MutableCreationExtras().apply {
+                        set(SocialLeaderboardViewModel.CONTEXT, context)
+                        set(SocialLeaderboardViewModel.CURRENT_USER_ID, 1) // have not set yet
                     }
                 )
 
