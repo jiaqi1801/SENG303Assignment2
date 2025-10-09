@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
@@ -80,7 +81,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
-                        NavHost(navController = navController, startDestination = "Leaderboard") {
+                        NavHost(navController = navController, startDestination = "GamePlay") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController)
                             }
@@ -93,7 +94,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             composable("GamePlay") {
-                                GamePlay(locationPermission)
+                                GamePlay(locationPermission, fusedLocationProvider)
                             }
                             composable("FriendList") {
                                 FriendListScreen(

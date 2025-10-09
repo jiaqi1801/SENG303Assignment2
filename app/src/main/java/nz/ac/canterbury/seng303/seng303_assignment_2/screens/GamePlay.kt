@@ -13,8 +13,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,7 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityCompat
 import androidx.core.content.PermissionChecker.PERMISSION_DENIED
@@ -55,6 +62,7 @@ import com.mapbox.maps.extension.compose.style.ColorValue
 import com.mapbox.maps.extension.compose.style.layers.generated.CircleLayer
 import com.mapbox.maps.extension.compose.style.sources.GeoJSONData
 import com.mapbox.maps.extension.compose.style.sources.generated.rememberGeoJsonSourceState
+import com.mapbox.maps.extension.style.expressions.dsl.generated.color
 import com.mapbox.maps.plugin.LocationPuck3D
 import com.mapbox.maps.plugin.PuckBearing
 import com.mapbox.maps.plugin.locationcomponent.location
@@ -200,11 +208,17 @@ fun GamePlay(
             .border(BorderStroke(1.dp, Color.Gray))
     ) {
 
-        ResetCameraTargetButton(Modifier.align(Alignment.BottomEnd)) {
+        ResetCameraTargetButton(Modifier.align(Alignment.TopEnd)) {
             mapViewportState.transitionToFollowPuckState()
         }
 
-        DistanceCounter(ctx, userDistanceTravelledKM, Modifier.align(Alignment.BottomStart))
+        StartWalkingButton(
+            { },
+            ctx.getString(R.string.start_walking),
+            Modifier.align(Alignment.BottomCenter)
+        )
+
+        DistanceCounter(ctx, userDistanceTravelledKM, Modifier.align(Alignment.BottomCenter))
 
         MapboxMap(
             Modifier.fillMaxSize(),
@@ -271,16 +285,16 @@ fun ResetCameraTargetButton(modifier: Modifier, onClick: () -> Unit) {
     FloatingActionButton(
         onClick = { onClick() },
         modifier = modifier
-            .padding(24.dp)
+            .padding(top = 60.dp, end = 8.dp)
             .zIndex(5.0F)
-            .size(56.dp)
+            .size(42.dp)
     ) {
         Icon(
             painter = painterResource(
                 id = R.drawable.location_crosshairs_svgrepo_com
             ),
             contentDescription = "Location target button",
-            modifier = Modifier.size(45.dp)
+            modifier = Modifier.size(33.dp)
         )
     }
 }
@@ -292,8 +306,25 @@ fun DistanceCounter(ctx: Context, distance: Float, modifier: Modifier) {
         modifier = modifier
             .padding(24.dp)
             .zIndex(5F),
-        color = Color(0xFF000000)
+        color = Color(0xFF000000),
+        fontWeight = FontWeight.Bold
     )
+}
+
+@Composable
+fun StartWalkingButton(onClick: () -> Unit, text: String, modifier: Modifier) {
+    Button(
+        onClick = { onClick() },
+        modifier = modifier
+            .padding(50.dp)
+            .zIndex(5F)
+            .size(height = 70.dp, width = 300.dp)
+    ) {
+        Text(
+            text = text,
+            fontSize = 18.sp
+        )
+    }
 }
 
 
