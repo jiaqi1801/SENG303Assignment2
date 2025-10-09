@@ -29,6 +29,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInComponent
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -78,6 +79,13 @@ class MainActivity : ComponentActivity() {
                     }
                 )
 
+                val gamePlayViewModel: GamePlayViewModel = viewModel(
+                    factory = GamePlayViewModel.Factory,
+                    extras = MutableCreationExtras().apply {
+                        set(GamePlayViewModel.USER_REPOSITORY, userRepository)
+                    }
+                )
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
@@ -94,7 +102,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             composable("GamePlay") {
-                                GamePlay(locationPermission, fusedLocationProvider)
+                                GamePlay(locationPermission, fusedLocationProvider, gamePlayViewModel)
                             }
                             composable("FriendList") {
                                 FriendListScreen(

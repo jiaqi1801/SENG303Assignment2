@@ -17,7 +17,7 @@ class UserRepository(private val defaultContext: CoroutineContext,
             comparePassword(plainTextPassword, userCredentials)
         }
     }
-    suspend fun loadSampleData(): Unit {
+    suspend fun loadSampleData() {
         withContext(defaultContext) {
             val sampleUsers = User.getSampleData()
             userDao.deleteAll()
@@ -29,7 +29,7 @@ class UserRepository(private val defaultContext: CoroutineContext,
         userDao.updateDistance(userId, distance)
     }
 
-    fun getDistance(userId: Int): Flow<Double> {
-        return userDao.getDistance(userId)
+    suspend fun getDistance(userId: Int): Float {
+        return userDao.getDistanceByUserId(userId)
     }
 }

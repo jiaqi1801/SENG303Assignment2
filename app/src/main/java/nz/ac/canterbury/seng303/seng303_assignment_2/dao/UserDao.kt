@@ -35,5 +35,5 @@ interface UserDao {
     suspend fun updateDistance(userId: Int, distance: Float)
 
     @Query("SELECT distance FROM user WHERE uid = :userId")
-    fun getDistance(userId: Int): Flow<Double>
+    suspend fun getDistanceByUserId(userId: Int): Float
 }

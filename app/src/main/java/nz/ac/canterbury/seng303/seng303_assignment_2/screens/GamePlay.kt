@@ -14,11 +14,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
-import androidx.compose.material3.ElevatedButton
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,7 +60,6 @@ import com.mapbox.maps.extension.compose.style.ColorValue
 import com.mapbox.maps.extension.compose.style.layers.generated.CircleLayer
 import com.mapbox.maps.extension.compose.style.sources.GeoJSONData
 import com.mapbox.maps.extension.compose.style.sources.generated.rememberGeoJsonSourceState
-import com.mapbox.maps.extension.style.expressions.dsl.generated.color
 import com.mapbox.maps.plugin.LocationPuck3D
 import com.mapbox.maps.plugin.PuckBearing
 import com.mapbox.maps.plugin.locationcomponent.location
@@ -70,6 +67,7 @@ import kotlinx.coroutines.delay
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.FoodCalculator
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
 
 var LAYER_IDS = emptyList<String>()
 
@@ -78,8 +76,10 @@ var LAYER_IDS = emptyList<String>()
 @Composable
 fun GamePlay(
     locationPermission: LocationPermission,
-    fusedLocationProvider: FusedLocationProviderClient
+    fusedLocationProvider: FusedLocationProviderClient,
+    gamePlayViewModel: GamePlayViewModel
 ) {
+    gamePlayViewModel.getDistance(1)
     val ctx = LocalContext.current
 
 //    ============================== Set up location provider ==============================
@@ -184,6 +184,8 @@ fun GamePlay(
         }
     }
 
+    var playerWalking by rememberSaveable { mutableStateOf(true) }
+
 //  =================================== Load in geo json file ===================================
 
     var geoJsonString by remember { mutableStateOf("") }
@@ -200,6 +202,16 @@ fun GamePlay(
         geoJsonSource.data = GeoJSONData(geoJsonString)
     }
 
+//  =================================== Custom button colors ===================================
+
+    val buttonColorsWalking = ButtonDefaults.buttonColors()
+
+    val buttonColorsPaused = ButtonColors(
+        containerColor = Color(0xCC6650a4),
+        contentColor = Color(0xFF000000),
+        disabledContainerColor = Color(0xFFFFFFFF),
+        disabledContentColor = Color(0xFFFFFFFF)
+    )
 //  ============================================ UI ============================================
 
     Box(
@@ -213,9 +225,21 @@ fun GamePlay(
         }
 
         StartWalkingButton(
-            { },
-            ctx.getString(R.string.start_walking),
-            Modifier.align(Alignment.BottomCenter)
+            {
+                playerWalking = !playerWalking
+                if (!playerWalking) {
+                    gamePlayViewModel.updateDistance(1, userDistanceTravelledKM)
+                }
+            },
+            when (playerWalking) {
+                true -> ctx.getString(R.string.start_walking)
+                false -> ctx.getString(R.string.stop_walking)
+            },
+            Modifier.align(Alignment.BottomCenter),
+            when (playerWalking) {
+                true -> buttonColorsWalking
+                false -> buttonColorsPaused
+            }
         )
 
         DistanceCounter(ctx, userDistanceTravelledKM, Modifier.align(Alignment.BottomCenter))
@@ -312,13 +336,19 @@ fun DistanceCounter(ctx: Context, distance: Float, modifier: Modifier) {
 }
 
 @Composable
-fun StartWalkingButton(onClick: () -> Unit, text: String, modifier: Modifier) {
+fun StartWalkingButton(
+    onClick: () -> Unit,
+    text: String,
+    modifier: Modifier,
+    buttonColors: ButtonColors
+) {
     Button(
         onClick = { onClick() },
         modifier = modifier
             .padding(50.dp)
             .zIndex(5F)
-            .size(height = 70.dp, width = 300.dp)
+            .size(height = 70.dp, width = 300.dp),
+        colors = buttonColors
     ) {
         Text(
             text = text,
