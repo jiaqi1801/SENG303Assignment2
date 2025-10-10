@@ -60,10 +60,10 @@ fun FriendListScreen(
     val context = LocalContext.current
     val db = AppDatabase.getInstance(context)
     val friendDao = db.friendDao()
-    var friends by remember { mutableStateOf<List<Friend>>(emptyList()) }
+    var friends by remember { mutableStateOf<List<User>>(emptyList()) }
 
     LaunchedEffect(currentUserId) {
-        friends = friendDao.getFriends(currentUserId)
+        friends = friendDao.getFriendsByUserId(currentUserId)
     }
 
     LazyColumn {
@@ -102,13 +102,12 @@ fun FriendListScreen(
             HorizontalDivider()
         }
     }
-
 }
 
 @Composable
 fun FriendItem(
     navController: NavController,
-    friend: Friend
+    friend: User
 ) {
     Row(
         modifier = Modifier
@@ -123,10 +122,13 @@ fun FriendItem(
                 .fillMaxWidth()
         ) {
             Text(
-                text = friend.fid.toString(),
-                style = MaterialTheme.typography.headlineSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                text = "${friend.firstName} ${friend.lastName}",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = "@${friend.userName}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             /*maybe also add in distance of friend's*/

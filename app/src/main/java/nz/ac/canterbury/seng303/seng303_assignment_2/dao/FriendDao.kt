@@ -18,4 +18,17 @@ interface FriendDao {
 
     @Delete
     suspend fun removeFriend(friend: Friend)
+
+    @Query("""
+    SELECT u.* FROM user AS u
+    INNER JOIN Friend AS f ON u.uid = f.friend_id
+    WHERE f.user_id = :uid
+    """)
+    suspend fun getFriendsByUserId(uid: Int): List<User>
+
+    @Insert
+    suspend fun insertAll(vararg friends: Friend)
+
+    @Query("DELETE FROM Friend")
+    suspend fun deleteAll()
 }

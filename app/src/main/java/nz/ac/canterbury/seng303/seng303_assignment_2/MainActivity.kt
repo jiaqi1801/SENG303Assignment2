@@ -42,11 +42,14 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var locationPermission: LocationPermission
 
-   fun loadSampleData(userRepository: UserRepository) {
+   fun loadSampleData(userRepository: UserRepository, appDatabase: AppDatabase) {
         lifecycle.coroutineScope.launch {
             withContext(Dispatchers.IO) {
                 userRepository.loadSampleData()
             }
+            val friendDao = appDatabase.friendDao()
+            friendDao.deleteAll()
+            friendDao.insertAll(*nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend.getSampleData().toTypedArray())
         }
 
     }
@@ -63,7 +66,7 @@ class MainActivity : ComponentActivity() {
                 val appDatabase = AppDatabase.getInstance(applicationContext)
                 val userDao = appDatabase.userDao()
                 val userRepository = UserRepository(Dispatchers.IO, userDao)
-                loadSampleData(userRepository)
+                loadSampleData(userRepository, appDatabase)
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
 
@@ -94,7 +97,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
-                        NavHost(navController = navController, startDestination = "UserProfile") {
+                        NavHost(navController = navController, startDestination = "FriendList") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController)
                             }
@@ -109,7 +112,7 @@ class MainActivity : ComponentActivity() {
                             composable("FriendList") {
                                 FriendListScreen(
                                     navController,
-                                    4,
+                                    1,
                                     friendViewModel
                                 )
                             }
