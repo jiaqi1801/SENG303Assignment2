@@ -29,4 +29,7 @@ interface UserDao {
 
     @Query(value = "SELECT hashed_password AS hashedPassword, salt FROM user WHERE username = :userName")
     suspend fun getUserStoredCredentials(userName: String): UserCredentials
+
+    @Query("SELECT * FROM user WHERE uid = :userId")
+    suspend fun getUserByUserId(userId: Int): User?
 }

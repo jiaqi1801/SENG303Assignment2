@@ -30,11 +30,13 @@ import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.view.SignInComponent
 import kotlin.math.sign
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -82,10 +84,17 @@ class MainActivity : ComponentActivity() {
                     }
                 )
 
+                val userProfileViewModel: UserProfileViewModel = viewModel(
+                    factory = UserProfileViewModel.Factory,
+                    extras = MutableCreationExtras().apply {
+                        set(UserProfileViewModel.USER_REPOSITORY, userRepository)
+                    }
+                )
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
-                        NavHost(navController = navController, startDestination = "FriendList") {
+                        NavHost(navController = navController, startDestination = "UserProfile") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController)
                             }
@@ -100,9 +109,12 @@ class MainActivity : ComponentActivity() {
                             composable("FriendList") {
                                 FriendListScreen(
                                     navController,
-                                    1,
+                                    4,
                                     friendViewModel
                                 )
+                            }
+                            composable("UserProfile") {
+                                UserProfile(viewModel = userProfileViewModel)
                             }
                         }
                     }

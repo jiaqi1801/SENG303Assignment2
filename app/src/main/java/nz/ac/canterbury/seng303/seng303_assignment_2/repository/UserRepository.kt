@@ -23,4 +23,7 @@ class UserRepository(private val defaultContext: CoroutineContext,
             userDao.insertAll(*sampleUsers.toTypedArray())
         }
     }
+    suspend fun getUserById(userId: Int): User? {
+        return userDao.getUserByUserId(userId)
+    }
 }
