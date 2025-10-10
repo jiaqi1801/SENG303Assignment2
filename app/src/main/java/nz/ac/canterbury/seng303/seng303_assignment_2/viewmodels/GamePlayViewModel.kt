@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 
@@ -18,16 +19,13 @@ class GamePlayViewModel(
     private val _distance = MutableStateFlow(0F)
     val distance: StateFlow<Float> = _distance
 
-    fun getDistance(userId: Int) {
-        viewModelScope.launch {
-            _distance.value = userRepository.getDistance(userId)
-        }
+    fun addDistance(distanceKM: Float) {
+        _distance.update { it + distanceKM }
     }
 
-    fun updateDistance(userId: Int, distanceKM: Float) {
-        _distance.value = distanceKM
+    fun saveDistanceDB(userId: Int) {
         viewModelScope.launch {
-            userRepository.updateDistance(userId, distanceKM)
+            userRepository.updateDistance(userId, _distance.value)
         }
     }
 

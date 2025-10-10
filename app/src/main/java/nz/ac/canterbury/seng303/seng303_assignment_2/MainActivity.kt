@@ -15,7 +15,6 @@ import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -62,8 +61,6 @@ class MainActivity : ComponentActivity() {
                 val userDao = appDatabase.userDao()
                 val userRepository = UserRepository(Dispatchers.IO, userDao)
                 loadSampleData(userRepository)
-                val navBackStackEntry = navController.currentBackStackEntryAsState()
-                val currentDestination = navBackStackEntry.value?.destination?.route
 
                 val extras = MutableCreationExtras().apply {
                     set(SignInViewModel.USER_REPOSITORY, userRepository)
@@ -99,7 +96,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
-                        NavHost(navController = navController, startDestination = "UserProfile") {
+                        NavHost(navController = navController, startDestination = "GamePlay") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController)
                             }

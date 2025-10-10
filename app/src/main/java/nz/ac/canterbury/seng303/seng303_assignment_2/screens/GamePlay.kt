@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,6 +38,7 @@ import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityCompat
 import androidx.core.content.PermissionChecker.PERMISSION_DENIED
 import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -79,37 +79,40 @@ fun GamePlay(
     fusedLocationProvider: FusedLocationProviderClient,
     gamePlayViewModel: GamePlayViewModel
 ) {
-    gamePlayViewModel.getDistance(1)
     val ctx = LocalContext.current
 
-//    ============================== Set up location provider ==============================
 
-    var userDistanceTravelledKM by rememberSaveable { mutableFloatStateOf(0F) }
+//    ============================== Set up location provider ==============================
+    val userDistance by gamePlayViewModel.distance.collectAsStateWithLifecycle()
     var usersCurrentLocation by remember { mutableStateOf<Point?>(null) }
 
     val locationReq =
         LocationRequest.Builder(1000).setPriority(Priority.PRIORITY_HIGH_ACCURACY).build()
 
-    val locationCallback = object : LocationCallback() {
-        override fun onLocationResult(p0: LocationResult) {
-            super.onLocationResult(p0)
-            val location = p0.lastLocation
-            if (location != null) {
-                if (usersCurrentLocation == null) {
-                    usersCurrentLocation = Point.fromLngLat(location.longitude, location.latitude)
-                }
+    val locationCallback = remember {
+        object : LocationCallback() {
+            override fun onLocationResult(p0: LocationResult) {
+                super.onLocationResult(p0)
+                val location = p0.lastLocation
+                if (location != null) {
+                    if (usersCurrentLocation == null) {
+                        usersCurrentLocation =
+                            Point.fromLngLat(location.longitude, location.latitude)
+                    }
 
-                val previousLocation = Location("previous")
-                val nextLocation = location
-                previousLocation.latitude = usersCurrentLocation!!.latitude()
-                previousLocation.longitude = usersCurrentLocation!!.longitude()
+                    val previousLocation = Location("previous")
+                    val nextLocation = location
+                    previousLocation.latitude = usersCurrentLocation!!.latitude()
+                    previousLocation.longitude = usersCurrentLocation!!.longitude()
 
-                val distanceTravelledKM = previousLocation.distanceTo(nextLocation) / 1000F
+                    val distanceTravelledKM = previousLocation.distanceTo(nextLocation) / 1000F
 
-                if (distanceTravelledKM > 0.01F && distanceTravelledKM < 1F && location.accuracy < 10F && location.speed > 0.5F) {
-                    Toast.makeText(ctx, "Got location $location", Toast.LENGTH_LONG).show()
-                    userDistanceTravelledKM += distanceTravelledKM
-                    usersCurrentLocation = Point.fromLngLat(location.longitude, location.latitude)
+                    if (distanceTravelledKM > 0.01F && distanceTravelledKM < 1F && location.accuracy < 10F && location.speed > 0.5F) {
+                        Toast.makeText(ctx, "Got location $location", Toast.LENGTH_LONG).show()
+                        gamePlayViewModel.addDistance(distanceTravelledKM)
+                        usersCurrentLocation =
+                            Point.fromLngLat(location.longitude, location.latitude)
+                    }
                 }
             }
         }
@@ -146,7 +149,7 @@ fun GamePlay(
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) == PERMISSION_GRANTED
         ) {
-            startLocationUpdates()
+//            startLocationUpdates()
         }
     }
 
@@ -162,8 +165,6 @@ fun GamePlay(
         ) == PERMISSION_DENIED
     ) {
         locationPermission.requestPermission()
-    } else {
-        startLocationUpdates()
     }
 
 //  ================================= User location indicator =================================
@@ -184,7 +185,7 @@ fun GamePlay(
         }
     }
 
-    var playerWalking by rememberSaveable { mutableStateOf(true) }
+    var playerWalking by rememberSaveable { mutableStateOf(false) }
 
 //  =================================== Load in geo json file ===================================
 
@@ -204,9 +205,9 @@ fun GamePlay(
 
 //  =================================== Custom button colors ===================================
 
-    val buttonColorsWalking = ButtonDefaults.buttonColors()
+    val buttonColorsPaused = ButtonDefaults.buttonColors()
 
-    val buttonColorsPaused = ButtonColors(
+    val buttonColorsWalking = ButtonColors(
         containerColor = Color(0xCC6650a4),
         contentColor = Color(0xFF000000),
         disabledContainerColor = Color(0xFFFFFFFF),
@@ -228,12 +229,17 @@ fun GamePlay(
             {
                 playerWalking = !playerWalking
                 if (!playerWalking) {
-                    gamePlayViewModel.updateDistance(1, userDistanceTravelledKM)
+                    Toast.makeText(ctx, "Stop tracking location", Toast.LENGTH_LONG).show()
+                    fusedLocationProvider.removeLocationUpdates(locationCallback)
+                    gamePlayViewModel.saveDistanceDB(1)
+                } else {
+                    Toast.makeText(ctx, "Start tracking location", Toast.LENGTH_LONG).show()
+                    startLocationUpdates()
                 }
             },
             when (playerWalking) {
-                true -> ctx.getString(R.string.start_walking)
-                false -> ctx.getString(R.string.stop_walking)
+                true -> ctx.getString(R.string.stop_walking)
+                false -> ctx.getString(R.string.start_walking)
             },
             Modifier.align(Alignment.BottomCenter),
             when (playerWalking) {
@@ -242,7 +248,7 @@ fun GamePlay(
             }
         )
 
-        DistanceCounter(ctx, userDistanceTravelledKM, Modifier.align(Alignment.BottomCenter))
+        DistanceCounter(ctx, userDistance, Modifier.align(Alignment.BottomCenter))
 
         MapboxMap(
             Modifier.fillMaxSize(),
@@ -278,8 +284,8 @@ fun GamePlay(
             }
 
 //            Updating the food circles on the map at 3 second intervals
-            MapEffect(Unit) { mapView ->
-                while (true) {
+            MapEffect(playerWalking) { mapView ->
+                while (playerWalking) {
                     delay(3000)
 
 //                    Only calculate and render circles on the users viewable area of the map

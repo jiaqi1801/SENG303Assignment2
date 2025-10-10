@@ -34,7 +34,7 @@ data class User(
                     defaultPasswords[0].salt,
                     3923,
                     "I love to walk",
-                    0F
+                    100F
                 ),
                 User(
                     2,
