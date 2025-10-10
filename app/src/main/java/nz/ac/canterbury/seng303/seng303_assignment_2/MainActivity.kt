@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
 
                         NavHost(navController = navController, startDestination = "Leaderboard") {
                             composable("Leaderboard") {
-                                SocialLeaderboardScreen(navController)
+                                SocialLeaderboardScreen(navController, socialLeaderboardViewModel)
                             }
                             composable("SignIn") {
                                 SignInComponent(signInViewModel.userName,

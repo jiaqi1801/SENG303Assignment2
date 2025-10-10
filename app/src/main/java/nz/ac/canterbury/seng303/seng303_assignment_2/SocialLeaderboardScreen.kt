@@ -36,9 +36,13 @@ import androidx.core.content.ContextCompat.getSystemService
 import androidx.navigation.NavController
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.NotificationHelper
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 
 @Composable
-fun SocialLeaderboardScreen(navController: NavController) {
+fun SocialLeaderboardScreen(
+    navController: NavController,
+    socialLeaderboardViewModel: SocialLeaderboardViewModel
+) {
     val context = LocalContext.current
     val db = AppDatabase.getInstance(context)
     val userDao = db.userDao()
@@ -47,12 +51,13 @@ fun SocialLeaderboardScreen(navController: NavController) {
         .collectAsState(initial = emptyList())
 
     LaunchedEffect(Unit) {
-        val helper = NotificationHelper(context)
-        helper.showNotification(
-            context,
-            title = "Test Notification",
-            content = "Notifications working!"
-        )
+//        val helper = NotificationHelper(context)
+//        helper.showNotification(
+//            context,
+//            title = "Test Notification",
+//            content = "Notifications working!"
+//        )
+        socialLeaderboardViewModel.checkLeaderboard(1)
     }
 
     LazyColumn {
