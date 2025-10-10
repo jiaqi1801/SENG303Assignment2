@@ -4,7 +4,6 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
-import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserCredentials

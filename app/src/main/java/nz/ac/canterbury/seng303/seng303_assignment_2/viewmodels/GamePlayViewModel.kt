@@ -13,7 +13,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 
 class GamePlayViewModel(
     val userRepository: UserRepository
-): ViewModel() {
+) : ViewModel() {
 
     private val _distance = MutableStateFlow(0F)
     val distance: StateFlow<Float> = _distance

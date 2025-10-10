@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationServices
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.viewmodel.MutableCreationExtras
@@ -19,20 +17,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
-import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
-import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
-import nz.ac.canterbury.seng303.seng303_assignment_2.view.SignInComponent
-import kotlin.math.sign
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInComponent
+import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
 
 class MainActivity : ComponentActivity() {
@@ -41,7 +39,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var fusedLocationProvider: FusedLocationProviderClient
 
 
-   fun loadSampleData(userRepository: UserRepository) {
+    fun loadSampleData(userRepository: UserRepository) {
         lifecycle.coroutineScope.launch {
             withContext(Dispatchers.IO) {
                 userRepository.loadSampleData()
@@ -106,15 +104,20 @@ class MainActivity : ComponentActivity() {
                                 SocialLeaderboardScreen(navController)
                             }
                             composable("SignIn") {
-                                SignInComponent(signInViewModel.userName,
-                                    {signInViewModel.updateUserName(it)},
+                                SignInComponent(
+                                    signInViewModel.userName,
+                                    { signInViewModel.updateUserName(it) },
                                     signInViewModel.password,
-                                    {signInViewModel.updatePassword(it)},
-                                    submitAccountForm = { signInViewModel.submitForm()}
+                                    { signInViewModel.updatePassword(it) },
+                                    submitAccountForm = { signInViewModel.submitForm() }
                                 )
                             }
                             composable("GamePlay") {
-                                GamePlay(locationPermission, fusedLocationProvider, gamePlayViewModel)
+                                GamePlay(
+                                    locationPermission,
+                                    fusedLocationProvider,
+                                    gamePlayViewModel
+                                )
                             }
                             composable("FriendList") {
                                 FriendListScreen(

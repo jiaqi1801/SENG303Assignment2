@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.repository
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
@@ -8,8 +7,9 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.util.comparePassword
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 
-class UserRepository(private val defaultContext: CoroutineContext,
-                     private val userDao: UserDao
+class UserRepository(
+    private val defaultContext: CoroutineContext,
+    private val userDao: UserDao
 ) {
     suspend fun validateHashedPassword(userName: String, plainTextPassword: String): Boolean {
         return withContext(coroutineContext) {
@@ -17,6 +17,7 @@ class UserRepository(private val defaultContext: CoroutineContext,
             comparePassword(plainTextPassword, userCredentials)
         }
     }
+
     suspend fun loadSampleData() {
         withContext(defaultContext) {
             val sampleUsers = User.getSampleData()
