@@ -32,4 +32,8 @@ class UserRepository(private val defaultContext: CoroutineContext,
     suspend fun getDistance(userId: Int): Float {
         return userDao.getDistanceByUserId(userId)
     }
+
+    suspend fun getUserById(userId: Int): User? {
+        return userDao.getUserByUserId(userId)
+    }
 }

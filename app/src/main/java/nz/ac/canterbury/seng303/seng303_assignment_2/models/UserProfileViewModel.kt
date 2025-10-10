@@ -1,0 +1,53 @@
+package nz.ac.canterbury.seng303.seng303_assignment_2.models
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+
+data class UserProfileState(
+    val user: User? = null,
+    val totalSteps: Int = 0,
+    val leaderboardRank: Int = 0,
+    val description: String = ""
+)
+
+class UserProfileViewModel(
+    private val userRepository: UserRepository
+) : ViewModel() {
+    private val state = MutableStateFlow(UserProfileState())
+    val uiState = state.asStateFlow()
+    fun loadUserProfile(userId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = userRepository.getUserById(userId)
+            val totalSteps = user?.steps ?: 0
+            val leaderboardRank = 1
+            val description = user?.description ?: ""
+
+            state.value = UserProfileState(
+                user = user,
+                totalSteps = totalSteps,
+                leaderboardRank = leaderboardRank
+            )
+        }
+    }
+
+    companion object {
+        val USER_REPOSITORY = object : CreationExtras.Key<UserRepository> {}
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val userRepository = this[USER_REPOSITORY]!!
+                UserProfileViewModel(userRepository)
+            }
+        }
+    }
+}
+
+

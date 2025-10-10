@@ -9,21 +9,20 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 
-@Database(entities = [User::class, Friend::class], version = 3)
+@Database(entities = [User::class, Friend::class], version = 4)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun friendDao(): FriendDao
 
     companion object {
-        fun getInstance(context: Context): AppDatabase {
-            return Room.databaseBuilder(
-                context.applicationContext,
-                AppDatabase::class.java,
-                "database-name"
-            )
-                .fallbackToDestructiveMigration(true)
-                .build()
+    fun getInstance(context: Context): AppDatabase {
+                return Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "database-name"
+                    )
+                    .fallbackToDestructiveMigration(true)
+                    .build()
+            }
         }
-    }
-
 }

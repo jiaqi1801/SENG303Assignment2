@@ -13,6 +13,8 @@ data class User(
     @ColumnInfo(name = "last_name") val lastName: String,
     @ColumnInfo(name = "hashed_password") val hashedPassword: String,
     @ColumnInfo(name = "salt") val salt: String,
+    @ColumnInfo(name = "steps") val steps: Int,
+    @ColumnInfo(name = "description") val description: String,
     @ColumnInfo(name = "distance") val distance: Float
 ) {
     companion object {
@@ -25,29 +27,35 @@ data class User(
             return listOf(
                 User(
                     1,
-                    "alice",
+                    "AliceLovesWalking",
                     "Alice",
                     "Smith",
                     defaultPasswords[0].hashedPassword,
                     defaultPasswords[0].salt,
+                    3923,
+                    "I love to walk",
                     0F
                 ),
                 User(
                     2,
-                    "bob",
+                    "Bobonator",
                     "Bob",
                     "Johnson",
                     defaultPasswords[1].hashedPassword,
                     defaultPasswords[1].salt,
+                    14,
+                    "Bob",
                     0F
                 ),
                 User(
                     3,
-                    "charlie",
+                    "Charlie1234",
                     "Charlie",
                     "Lee",
                     defaultPasswords[2].hashedPassword,
                     defaultPasswords[2].salt,
+                    34829304,
+                    "Lorem ipsum bluh bluh",
                     0F
                 )
             )
