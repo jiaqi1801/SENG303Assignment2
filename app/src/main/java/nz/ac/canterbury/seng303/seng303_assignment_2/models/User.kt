@@ -57,7 +57,30 @@ data class User(
                     34829304,
                     "Lorem ipsum bluh bluh",
                     0F
+                ),
+                User(
+                    4,
+                    "DamO",
+                    "Damien",
+                    "Oswald",
+                    defaultPasswords[2].hashedPassword,
+                    defaultPasswords[2].salt,
+                    4200,
+                    "Lorem ipsum bluh bluh",
+                    0F
+                ),
+                User(
+                    5,
+                    "Lorem",
+                    "Lory",
+                    "Ipus",
+                    defaultPasswords[2].hashedPassword,
+                    defaultPasswords[2].salt,
+                    23231,
+                    "Lorem ipsum bluh bluh",
+                    0F
                 )
+
             )
         }
     }

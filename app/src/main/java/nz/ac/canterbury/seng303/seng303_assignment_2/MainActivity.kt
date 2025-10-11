@@ -10,20 +10,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.modifier.modifierLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
@@ -44,17 +51,21 @@ class MainActivity : ComponentActivity() {
     private lateinit var fusedLocationProvider: FusedLocationProviderClient
 
 
-    fun loadSampleData(userRepository: UserRepository) {
+   fun loadSampleData(userRepository: UserRepository, appDatabase: AppDatabase) {
         lifecycle.coroutineScope.launch {
             withContext(Dispatchers.IO) {
                 userRepository.loadSampleData()
             }
+            val friendDao = appDatabase.friendDao()
+//            friendDao.deleteAll() // uncomment these 2 lines to refresh database. Leave commented otherwise
+//            friendDao.insertAll(*nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend.getSampleData().toTypedArray())
         }
 
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -74,7 +85,9 @@ class MainActivity : ComponentActivity() {
                 val appDatabase = AppDatabase.getInstance(applicationContext)
                 val userDao = appDatabase.userDao()
                 val userRepository = UserRepository(Dispatchers.IO, userDao)
-                loadSampleData(userRepository)
+                loadSampleData(userRepository, appDatabase)
+                val navBackStackEntry = navController.currentBackStackEntryAsState()
+                val currentDestination = navBackStackEntry.value?.destination?.route
 
                 val extras = MutableCreationExtras().apply {
                     set(SignInViewModel.USER_REPOSITORY, userRepository)
@@ -118,7 +131,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
-                        NavHost(navController = navController, startDestination = "GamePlay") {
+                        NavHost(navController = navController, startDestination = "SignIn") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController, socialLeaderboardViewModel)
                             }
@@ -141,7 +154,7 @@ class MainActivity : ComponentActivity() {
                             composable("FriendList") {
                                 FriendListScreen(
                                     navController,
-                                    4,
+                                    1,
                                     friendViewModel
                                 )
                             }
