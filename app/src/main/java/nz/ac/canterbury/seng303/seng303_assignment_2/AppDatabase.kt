@@ -11,7 +11,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.DistanceRecord
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 
-@Database(entities = [User::class, Friend::class], version = 7)
+@Database(entities = [User::class, Friend::class], version = 8)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun friendDao(): FriendDao

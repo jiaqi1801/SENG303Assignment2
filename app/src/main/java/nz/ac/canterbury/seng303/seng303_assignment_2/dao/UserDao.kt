@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserDistance
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserCredentials
 
 @Dao
@@ -44,4 +45,8 @@ interface UserDao {
 
     @Query("UPDATE user SET points = points + :points WHERE uid = :userId")
     suspend fun updatePoints(userId: Int, points: Int)
+
+    @Query("SELECT * FROM user ORDER BY distance DESC")
+    fun getLeaderboard(): Flow<List<User>>
+
 }

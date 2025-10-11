@@ -16,6 +16,7 @@ mapboxSdkTurf = "6.10.0"
 mapsComposeNdk27 = "11.15.1"
 playServicesLocation = "21.3.0"
 navigationCompose = "2.9.5"
+foundation = "1.9.2"
 
 [libraries]
 android-ndk27 = { module = "com.mapbox.maps:android-ndk27", version.ref = "androidNdk27" }
@@ -39,6 +40,7 @@ mapbox-sdk-turf = { module = "com.mapbox.mapboxsdk:mapbox-sdk-turf", version.ref
 maps-compose-ndk27 = { module = "com.mapbox.extension:maps-compose-ndk27", version.ref = "mapsComposeNdk27" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation"}
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "foundation" }
 
 [plugins]
 android-room = {id = 'androidx.room'}
