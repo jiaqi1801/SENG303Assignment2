@@ -34,8 +34,6 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInCompone
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
-import nz.ac.canterbury.seng303.seng303_assignment_2.view.SignInComponent
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 import kotlin.math.sign
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
