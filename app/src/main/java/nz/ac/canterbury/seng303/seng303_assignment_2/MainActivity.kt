@@ -48,8 +48,8 @@ class MainActivity : ComponentActivity() {
                 userRepository.loadSampleData()
             }
             val friendDao = appDatabase.friendDao()
-            friendDao.deleteAll()
-            friendDao.insertAll(*nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend.getSampleData().toTypedArray())
+//            friendDao.deleteAll() // uncomment these 2 lines to refresh database. Leave commented otherwise
+//            friendDao.insertAll(*nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend.getSampleData().toTypedArray())
         }
 
     }
@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
                             composable("FriendList") {
                                 FriendListScreen(
                                     navController,
-                                    1,
+                                    2,
                                     friendViewModel
                                 )
                             }

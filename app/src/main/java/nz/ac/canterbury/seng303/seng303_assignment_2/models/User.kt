@@ -53,7 +53,28 @@ data class User(
                     defaultPasswords[2].salt,
                     34829304,
                     "Lorem ipsum bluh bluh"
+                ),
+                User(
+                    4,
+                    "DamO",
+                    "Damien",
+                    "Oswald",
+                    defaultPasswords[2].hashedPassword,
+                    defaultPasswords[2].salt,
+                    4200,
+                    "Lorem ipsum bluh bluh"
+                ),
+                User(
+                    5,
+                    "Lorem",
+                    "Lory",
+                    "Ipus",
+                    defaultPasswords[2].hashedPassword,
+                    defaultPasswords[2].salt,
+                    23231,
+                    "Lorem ipsum bluh bluh"
                 )
+
             )
         }
     }
