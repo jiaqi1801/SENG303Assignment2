@@ -170,9 +170,6 @@ class MainActivity : ComponentActivity() {
                             composable("FriendList") {
                                 FriendListScreen(navController, 1, friendViewModel)
                             }
-                            composable("GamePlay") {
-                                GamePlay(locationPermission, fusedLocationProvider, gamePlayViewModel)
-                            }
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController, socialLeaderboardViewModel)
                             }
@@ -202,9 +199,6 @@ class MainActivity : ComponentActivity() {
                                     4,
                                     friendViewModel
                                 )
-                            }
-                            composable("UserProfile") {
-                                UserProfile(viewModel = userProfileViewModel)
                             }
                         }
                     }
