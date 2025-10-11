@@ -6,15 +6,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.NavController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
-import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 
 class FriendViewModel(private val userDao: UserDao) : ViewModel() {
     private val _searchResults = MutableStateFlow<List<User>>(emptyList())

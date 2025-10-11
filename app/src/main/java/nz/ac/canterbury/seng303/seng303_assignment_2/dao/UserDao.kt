@@ -29,4 +29,13 @@ interface UserDao {
 
     @Query(value = "SELECT hashed_password AS hashedPassword, salt FROM user WHERE username = :userName")
     suspend fun getUserStoredCredentials(userName: String): UserCredentials
+
+    @Query("UPDATE user SET distance = distance + :distance WHERE uid = :userId")
+    suspend fun updateDistance(userId: Int, distance: Float)
+
+    @Query("SELECT distance FROM user WHERE uid = :userId")
+    suspend fun getDistanceByUserId(userId: Int): Float
+
+    @Query("SELECT * FROM user WHERE uid = :userId")
+    suspend fun getUserByUserId(userId: Int): User?
 }

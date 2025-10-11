@@ -7,8 +7,9 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.util.comparePassword
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 
-class UserRepository(private val defaultContext: CoroutineContext,
-                     private val userDao: UserDao
+class UserRepository(
+    private val defaultContext: CoroutineContext,
+    private val userDao: UserDao
 ) {
     suspend fun validateHashedPassword(userName: String, plainTextPassword: String): Boolean {
         return withContext(coroutineContext) {
@@ -16,11 +17,24 @@ class UserRepository(private val defaultContext: CoroutineContext,
             comparePassword(plainTextPassword, userCredentials)
         }
     }
-    suspend fun loadSampleData(): Unit {
+
+    suspend fun loadSampleData() {
         withContext(defaultContext) {
             val sampleUsers = User.getSampleData()
             userDao.deleteAll()
             userDao.insertAll(*sampleUsers.toTypedArray())
         }
+    }
+
+    suspend fun updateDistance(userId: Int, distance: Float) {
+        userDao.updateDistance(userId, distance)
+    }
+
+    suspend fun getDistance(userId: Int): Float {
+        return userDao.getDistanceByUserId(userId)
+    }
+
+    suspend fun getUserById(userId: Int): User? {
+        return userDao.getUserByUserId(userId)
     }
 }

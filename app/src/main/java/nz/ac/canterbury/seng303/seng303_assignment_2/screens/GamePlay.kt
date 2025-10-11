@@ -1,29 +1,49 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.screens
 
 import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.os.Looper
+import android.widget.Toast
+import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityCompat
 import androidx.core.content.PermissionChecker.PERMISSION_DENIED
+import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.Priority
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapLoaded
 import com.mapbox.maps.MapboxExperimental
@@ -47,6 +67,7 @@ import kotlinx.coroutines.delay
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.FoodCalculator
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
 
 var LAYER_IDS = emptyList<String>()
 
@@ -54,9 +75,83 @@ var LAYER_IDS = emptyList<String>()
 @OptIn(MapboxExperimental::class)
 @Composable
 fun GamePlay(
-    locationPermission: LocationPermission
+    locationPermission: LocationPermission,
+    fusedLocationProvider: FusedLocationProviderClient,
+    gamePlayViewModel: GamePlayViewModel
 ) {
     val ctx = LocalContext.current
+
+
+//    ============================== Set up location provider ==============================
+    val userDistance by gamePlayViewModel.distance.collectAsStateWithLifecycle()
+    var usersCurrentLocation by remember { mutableStateOf<Point?>(null) }
+
+    val locationReq =
+        LocationRequest.Builder(1000).setPriority(Priority.PRIORITY_HIGH_ACCURACY).build()
+
+    val locationCallback = remember {
+        object : LocationCallback() {
+            override fun onLocationResult(p0: LocationResult) {
+                super.onLocationResult(p0)
+                val location = p0.lastLocation
+                if (location != null) {
+                    if (usersCurrentLocation == null) {
+                        usersCurrentLocation =
+                            Point.fromLngLat(location.longitude, location.latitude)
+                    }
+
+                    val previousLocation = Location("previous")
+                    val nextLocation = location
+                    previousLocation.latitude = usersCurrentLocation!!.latitude()
+                    previousLocation.longitude = usersCurrentLocation!!.longitude()
+
+                    val distanceTravelledKM = previousLocation.distanceTo(nextLocation) / 1000F
+
+                    if (distanceTravelledKM > 0.01F && distanceTravelledKM < 1F && location.accuracy < 10F && location.speed > 0.5F) {
+                        Toast.makeText(ctx, "Got location $location", Toast.LENGTH_LONG).show()
+                        gamePlayViewModel.addDistance(distanceTravelledKM)
+                        usersCurrentLocation =
+                            Point.fromLngLat(location.longitude, location.latitude)
+                    }
+                }
+            }
+        }
+    }
+
+    @RequiresPermission(anyOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
+    fun startLocationUpdates() {
+        if (ActivityCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+            || ActivityCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            fusedLocationProvider.requestLocationUpdates(
+                locationReq,
+                locationCallback,
+                Looper.getMainLooper()
+            )
+        }
+    }
+
+//    ===================== Set up location permissions call back functions =====================
+
+    locationPermission.permissionGrantedCallback = {
+        if (ActivityCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PERMISSION_GRANTED
+            || ActivityCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PERMISSION_GRANTED
+        ) {
+//            startLocationUpdates()
+        }
+    }
 
 //    ============================= Request location permission =============================
 
@@ -90,7 +185,7 @@ fun GamePlay(
         }
     }
 
-    var usersCurrentLocation by remember { mutableStateOf<Point?>(null) }
+    var playerWalking by rememberSaveable { mutableStateOf(false) }
 
 //  =================================== Load in geo json file ===================================
 
@@ -108,6 +203,16 @@ fun GamePlay(
         geoJsonSource.data = GeoJSONData(geoJsonString)
     }
 
+//  =================================== Custom button colors ===================================
+
+    val buttonColorsPaused = ButtonDefaults.buttonColors()
+
+    val buttonColorsWalking = ButtonColors(
+        containerColor = Color(0xCC6650a4),
+        contentColor = Color(0xFF000000),
+        disabledContainerColor = Color(0xFFFFFFFF),
+        disabledContentColor = Color(0xFFFFFFFF)
+    )
 //  ============================================ UI ============================================
 
     Box(
@@ -116,9 +221,34 @@ fun GamePlay(
             .border(BorderStroke(1.dp, Color.Gray))
     ) {
 
-        ResetCameraTargetButton(Modifier.align(Alignment.BottomEnd)) {
+        ResetCameraTargetButton(Modifier.align(Alignment.TopEnd)) {
             mapViewportState.transitionToFollowPuckState()
         }
+
+        StartWalkingButton(
+            {
+                playerWalking = !playerWalking
+                if (!playerWalking) {
+                    Toast.makeText(ctx, "Stop tracking location", Toast.LENGTH_LONG).show()
+                    fusedLocationProvider.removeLocationUpdates(locationCallback)
+                    gamePlayViewModel.saveDistanceDB(1)
+                } else {
+                    Toast.makeText(ctx, "Start tracking location", Toast.LENGTH_LONG).show()
+                    startLocationUpdates()
+                }
+            },
+            when (playerWalking) {
+                true -> ctx.getString(R.string.stop_walking)
+                false -> ctx.getString(R.string.start_walking)
+            },
+            Modifier.align(Alignment.BottomCenter),
+            when (playerWalking) {
+                true -> buttonColorsWalking
+                false -> buttonColorsPaused
+            }
+        )
+
+        DistanceCounter(ctx, userDistance, Modifier.align(Alignment.BottomCenter))
 
         MapboxMap(
             Modifier.fillMaxSize(),
@@ -140,6 +270,7 @@ fun GamePlay(
                     LAYER_IDS += mapView.mapboxMap.styleLayers.map { layer -> layer.id }
                         .filter { layerId -> layerId.startsWith("road") }
                 }
+
                 mapView.mapboxMap.subscribeMapLoaded(mapLoadedCallback)
 
 //                Add the users location to the map
@@ -149,13 +280,12 @@ fun GamePlay(
                     puckBearing = PuckBearing.HEADING
                     puckBearingEnabled = true
                 }
-                mapView.location.addOnIndicatorPositionChangedListener { usersCurrentLocation = it }
                 mapViewportState.transitionToFollowPuckState()
             }
 
 //            Updating the food circles on the map at 3 second intervals
-            MapEffect(Unit) { mapView ->
-                while (true) {
+            MapEffect(playerWalking) { mapView ->
+                while (playerWalking) {
                     delay(3000)
 
 //                    Only calculate and render circles on the users viewable area of the map
@@ -185,16 +315,50 @@ fun ResetCameraTargetButton(modifier: Modifier, onClick: () -> Unit) {
     FloatingActionButton(
         onClick = { onClick() },
         modifier = modifier
-            .padding(24.dp)
+            .padding(top = 60.dp, end = 8.dp)
             .zIndex(5.0F)
-            .size(56.dp)
+            .size(42.dp)
     ) {
         Icon(
             painter = painterResource(
                 id = R.drawable.location_crosshairs_svgrepo_com
             ),
             contentDescription = "Location target button",
-            modifier = Modifier.size(45.dp)
+            modifier = Modifier.size(33.dp)
+        )
+    }
+}
+
+@Composable
+fun DistanceCounter(ctx: Context, distance: Float, modifier: Modifier) {
+    Text(
+        text = ctx.getString(R.string.distance, distance),
+        modifier = modifier
+            .padding(24.dp)
+            .zIndex(5F),
+        color = Color(0xFF000000),
+        fontWeight = FontWeight.Bold
+    )
+}
+
+@Composable
+fun StartWalkingButton(
+    onClick: () -> Unit,
+    text: String,
+    modifier: Modifier,
+    buttonColors: ButtonColors
+) {
+    Button(
+        onClick = { onClick() },
+        modifier = modifier
+            .padding(50.dp)
+            .zIndex(5F)
+            .size(height = 70.dp, width = 300.dp),
+        colors = buttonColors
+    ) {
+        Text(
+            text = text,
+            fontSize = 18.sp
         )
     }
 }

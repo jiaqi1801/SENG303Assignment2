@@ -11,11 +11,11 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.DistanceRecord
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 
-@Database(entities = [User::class, Friend::class, DistanceRecord::class], version = 4)
+@Database(entities = [User::class, Friend::class], version = 4)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun friendDao(): FriendDao
-    abstract fun distanceDao(): DistanceDao
+
     companion object {
     fun getInstance(context: Context): AppDatabase {
                 return Room.databaseBuilder(
