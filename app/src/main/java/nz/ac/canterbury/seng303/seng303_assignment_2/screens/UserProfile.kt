@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,14 +30,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+
 import kotlinx.coroutines.delay
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UserProfile(viewModel: UserProfileViewModel) {
+fun UserProfile(navController: NavController, viewModel: UserProfileViewModel) {
     val uiState by viewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
@@ -47,13 +51,15 @@ fun UserProfile(viewModel: UserProfileViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("My Profile", color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = { }) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.White
+                title = {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "My Profile",
+                            color = Color.White,
+                            textAlign = TextAlign.Center
                         )
                     }
                 },
