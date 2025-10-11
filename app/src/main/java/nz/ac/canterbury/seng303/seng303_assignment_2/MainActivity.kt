@@ -40,6 +40,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInComponent
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.scheduleDailyReset
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 import kotlin.math.sign
@@ -66,6 +67,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        scheduleDailyReset(applicationContext)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ActivityCompat.requestPermissions(
@@ -130,7 +133,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
-                        NavHost(navController = navController, startDestination = "GamePlay") {
+                        NavHost(navController = navController, startDestination = "Leaderboard") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController, socialLeaderboardViewModel)
                             }

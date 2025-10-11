@@ -56,6 +56,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.work.runtime.ktx)
     val room_version = "2.8.1"
 
 

@@ -38,4 +38,7 @@ interface UserDao {
 
     @Query("SELECT * FROM user WHERE uid = :userId")
     suspend fun getUserByUserId(userId: Int): User?
+
+    @Query("UPDATE User SET distance = 0")
+    suspend fun resetAllDistances()
 }
