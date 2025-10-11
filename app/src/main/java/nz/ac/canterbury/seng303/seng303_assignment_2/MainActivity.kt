@@ -41,6 +41,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.FriendListScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.Settings
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.SocialLeaderboardScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInComponent
@@ -189,6 +190,9 @@ class MainActivity : ComponentActivity() {
                                     { signInViewModel.updatePassword(it) },
                                     submitAccountForm = { signInViewModel.submitForm() }
                                 )
+                            }
+                            composable("Settings") {
+                                Settings()
                             }
                         }
                     }
