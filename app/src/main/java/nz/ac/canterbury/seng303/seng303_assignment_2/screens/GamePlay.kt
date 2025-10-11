@@ -57,12 +57,21 @@ import com.mapbox.maps.extension.compose.MapEffect
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.style.ColorValue
+import com.mapbox.maps.extension.compose.style.DoubleValue
 import com.mapbox.maps.extension.compose.style.layers.generated.CircleLayer
 import com.mapbox.maps.extension.compose.style.sources.GeoJSONData
 import com.mapbox.maps.extension.compose.style.sources.generated.rememberGeoJsonSourceState
+import com.mapbox.maps.extension.style.expressions.dsl.generated.literal
+import com.mapbox.maps.extension.style.expressions.dsl.generated.zoom
+import com.mapbox.maps.extension.style.projection.generated.getProjection
 import com.mapbox.maps.plugin.LocationPuck3D
 import com.mapbox.maps.plugin.PuckBearing
+import com.mapbox.maps.plugin.gestures.OnScaleListener
+import com.mapbox.maps.plugin.gestures.gestures
 import com.mapbox.maps.plugin.locationcomponent.location
+import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateBearing
+import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateOptions
+import com.mapbox.maps.plugin.viewport.viewport
 import kotlinx.coroutines.delay
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.FoodCalculator
@@ -77,10 +86,12 @@ var LAYER_IDS = emptyList<String>()
 fun GamePlay(
     locationPermission: LocationPermission,
     fusedLocationProvider: FusedLocationProviderClient,
-    gamePlayViewModel: GamePlayViewModel
+    gamePlayViewModel: GamePlayViewModel,
+    userId: Int
 ) {
     val ctx = LocalContext.current
 
+    val userPoints by gamePlayViewModel.points.collectAsStateWithLifecycle()
 
 //    ============================== Set up location provider ==============================
     val userDistance by gamePlayViewModel.distance.collectAsStateWithLifecycle()
@@ -108,7 +119,6 @@ fun GamePlay(
                     val distanceTravelledKM = previousLocation.distanceTo(nextLocation) / 1000F
 
                     if (distanceTravelledKM > 0.01F && distanceTravelledKM < 1F && location.accuracy < 10F && location.speed > 0.5F) {
-                        Toast.makeText(ctx, "Got location $location", Toast.LENGTH_LONG).show()
                         gamePlayViewModel.addDistance(distanceTravelledKM)
                         usersCurrentLocation =
                             Point.fromLngLat(location.longitude, location.latitude)
@@ -194,6 +204,7 @@ fun GamePlay(
     // Read GeoJSON from assets
     LaunchedEffect(Unit) {
         geoJsonString = ctx.assets.open("food/food.geo.json").bufferedReader().use { it.readText() }
+        gamePlayViewModel.clear()
     }
 
     val geoJsonSource = rememberGeoJsonSourceState(sourceId = "my-geojson-source")
@@ -221,19 +232,13 @@ fun GamePlay(
             .border(BorderStroke(1.dp, Color.Gray))
     ) {
 
-        ResetCameraTargetButton(Modifier.align(Alignment.TopEnd)) {
-            mapViewportState.transitionToFollowPuckState()
-        }
-
         StartWalkingButton(
             {
                 playerWalking = !playerWalking
                 if (!playerWalking) {
-                    Toast.makeText(ctx, "Stop tracking location", Toast.LENGTH_LONG).show()
                     fusedLocationProvider.removeLocationUpdates(locationCallback)
-                    gamePlayViewModel.saveDistanceDB(1)
+                    gamePlayViewModel.saveGameResultsToDB(userId)
                 } else {
-                    Toast.makeText(ctx, "Start tracking location", Toast.LENGTH_LONG).show()
                     startLocationUpdates()
                 }
             },
@@ -250,6 +255,8 @@ fun GamePlay(
 
         DistanceCounter(ctx, userDistance, Modifier.align(Alignment.BottomCenter))
 
+        PointsCounter(ctx, userPoints, Modifier.align(Alignment.BottomCenter))
+
         MapboxMap(
             Modifier.fillMaxSize(),
             mapViewportState = mapViewportState
@@ -260,6 +267,8 @@ fun GamePlay(
                 layerId = "pacman-food-layer",
             ) {
                 circleColor = ColorValue(Color(0xFFFF73D6))
+                circleRadius = DoubleValue(10.0)
+                circleOpacity = DoubleValue(0.8)
             }
 
 //            One off effect, set up for maps
@@ -280,7 +289,19 @@ fun GamePlay(
                     puckBearing = PuckBearing.HEADING
                     puckBearingEnabled = true
                 }
-                mapViewportState.transitionToFollowPuckState()
+                val cameraState = mapView.viewport.makeFollowPuckViewportState(
+                    FollowPuckViewportStateOptions.Builder().pitch(45.0).zoom(18.0).build()
+                )
+                mapView.viewport.transitionTo(cameraState)
+                mapView.gestures.apply {
+                    scrollEnabled = false
+                    quickZoomEnabled = false
+                    pinchToZoomEnabled = false
+                    doubleTapToZoomInEnabled = false
+                    doubleTouchToZoomOutEnabled = false
+                    rotateEnabled = false
+                    pitchEnabled = false
+                }
             }
 
 //            Updating the food circles on the map at 3 second intervals
@@ -302,8 +323,27 @@ fun GamePlay(
                     val roadFeaturesResult = roadFeatures.getValueOrElse { emptyList() }
 
 //                    Update source data
-                    geoJsonSource.data =
-                        GeoJSONData(FoodCalculator.getPointsFromRoadFeature(roadFeaturesResult))
+                    val foodFeatures = FoodCalculator.getPointsFromRoadFeature(roadFeaturesResult)
+                    if (foodFeatures.isNotEmpty()) {
+                        geoJsonSource.data = GeoJSONData(foodFeatures)
+                    }
+
+//                    ============================ Detecting foods ============================
+                    val mapboxMap = mapView.mapboxMap
+                    val nearbyFeatures = mapboxMap.queryRenderedFeatures(
+                        RenderedQueryGeometry(
+                            ScreenCoordinate(
+                                mapView.width.toDouble() / 2.0,
+                                mapView.height.toDouble() / 2.0
+                            )
+                        ),
+                        RenderedQueryOptions(listOf("pacman-food-layer"), null)
+                    )
+                    val nearbyFeaturesResult = nearbyFeatures.getValueOrElse { emptyList() }
+
+                    if (nearbyFeaturesResult.isNotEmpty()) {
+                        gamePlayViewModel.addPoints(1)
+                    }
                 }
             }
         }
@@ -311,28 +351,21 @@ fun GamePlay(
 }
 
 @Composable
-fun ResetCameraTargetButton(modifier: Modifier, onClick: () -> Unit) {
-    FloatingActionButton(
-        onClick = { onClick() },
-        modifier = modifier
-            .padding(top = 60.dp, end = 8.dp)
-            .zIndex(5.0F)
-            .size(42.dp)
-    ) {
-        Icon(
-            painter = painterResource(
-                id = R.drawable.location_crosshairs_svgrepo_com
-            ),
-            contentDescription = "Location target button",
-            modifier = Modifier.size(33.dp)
-        )
-    }
-}
-
-@Composable
 fun DistanceCounter(ctx: Context, distance: Float, modifier: Modifier) {
     Text(
         text = ctx.getString(R.string.distance, distance),
+        modifier = modifier
+            .padding(48.dp)
+            .zIndex(5F),
+        color = Color(0xFF000000),
+        fontWeight = FontWeight.Bold
+    )
+}
+
+@Composable
+fun PointsCounter(ctx: Context, points: Int, modifier: Modifier) {
+    Text(
+        text = ctx.getString(R.string.points, points),
         modifier = modifier
             .padding(24.dp)
             .zIndex(5F),
@@ -351,7 +384,7 @@ fun StartWalkingButton(
     Button(
         onClick = { onClick() },
         modifier = modifier
-            .padding(50.dp)
+            .padding(74.dp)
             .zIndex(5F)
             .size(height = 70.dp, width = 300.dp),
         colors = buttonColors

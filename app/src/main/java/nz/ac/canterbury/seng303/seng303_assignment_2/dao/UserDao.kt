@@ -38,4 +38,10 @@ interface UserDao {
 
     @Query("SELECT * FROM user WHERE uid = :userId")
     suspend fun getUserByUserId(userId: Int): User?
+
+    @Query("SELECT points FROM user WHERE uid = :userId")
+    suspend fun getPointsByUser(userId: Int): Int
+
+    @Query("UPDATE user SET points = points + :points WHERE uid = :userId")
+    suspend fun updatePoints(userId: Int, points: Int)
 }

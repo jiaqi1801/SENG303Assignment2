@@ -113,7 +113,8 @@ class MainActivity : ComponentActivity() {
                                 GamePlay(
                                     locationPermission,
                                     fusedLocationProvider,
-                                    gamePlayViewModel
+                                    gamePlayViewModel,
+                                    1
                                 )
                             }
                             composable("FriendList") {

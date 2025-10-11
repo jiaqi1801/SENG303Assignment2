@@ -3,4 +3,5 @@
     <string name="distance">Distance: %1$.2f km</string>
     <string name="start_walking">Start Walking</string>
     <string name="stop_walking">Stop Walking</string>
+    <string name="points">Points: %1$d</string>
 </resources>
