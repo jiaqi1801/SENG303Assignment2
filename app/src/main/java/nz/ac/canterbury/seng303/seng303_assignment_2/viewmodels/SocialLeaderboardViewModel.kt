@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.SocialLeaderboardScreen
+import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
@@ -19,6 +20,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.util.NotificationHelper
 
 class SocialLeaderboardViewModel(
     private val userDao: UserDao,
+    private val friendDao: FriendDao,
     private val context: Context,
     val currentUserId: Int
 ) : ViewModel() {
@@ -28,29 +30,33 @@ class SocialLeaderboardViewModel(
     private val _leaderboardList = MutableStateFlow<List<User>>(emptyList())
     val leaderboardList: StateFlow<List<User>> = _leaderboardList
 
-//    val currentUser = leaderboardList.indexOfFirst { it.uid == currentUserID }
+    val currentUser: User?
+        get() = _leaderboardList.value.find { it.uid == currentUserId }
+
+    // call this function when add new friends or update distance
+    fun updateLeaderboard() {
+        viewModelScope.launch {
+            val leaderboard = friendDao.getFriendsForLeaderboard(currentUserId).sortedByDescending { it.distance }
+            _leaderboardList.value = leaderboard
+        }
+    }
 
     fun checkLeaderboard(currentUserId: Int) {
         viewModelScope.launch {
-//            val friendAbove = if (currentUserID > 0) leaderboardList[currentUserIndex - 1] else null
+            val leaderboard = _leaderboardList.value
 
-            val currentUser = userDao.searchByUserId(currentUserId)
+            val userCurrentIndexOnLeaderboard = leaderboard.indexOfFirst { it.uid == currentUserId }
 
-            // if a friend exists above current user, send a notification
-            /*friendAbove?.let { friend ->
-                notificationHelper.showNotification(
-                    context,
-                    title = "Leaderboard Update",
-                    content = "${friend.firstName} ${friend.lastName} just passed you on the leaderboard!"
-                )
-            }*/
+            if (userCurrentIndexOnLeaderboard > 0) { // if user is not the first
+                val friendAbove = leaderboard[userCurrentIndexOnLeaderboard - 1]
 
-            currentUser?.let { friend ->
-                notificationHelper.showNotification(
-                    context,
-                    title = "Leaderboard Update",
-                    content = "${friend[0].firstName} ${friend[0].lastName} just passed you on the leaderboard!"
-                )
+                friendAbove?.let { friend ->
+                    notificationHelper.showNotification(
+                        context,
+                        title = "Leaderboard Update",
+                        content = "${friend.firstName} ${friend.lastName} just passed you on the leaderboard!"
+                    )
+                }
             }
         }
     }
@@ -64,7 +70,8 @@ class SocialLeaderboardViewModel(
                 val context = this[CONTEXT]!!
                 val currentUserId = this[CURRENT_USER_ID]!!
                 val userDao = AppDatabase.getInstance(context).userDao()
-                SocialLeaderboardViewModel(userDao, context, currentUserId)
+                val friendDao = AppDatabase.getInstance(context).friendDao()
+                SocialLeaderboardViewModel(userDao, friendDao, context, currentUserId)
             }
         }
     }

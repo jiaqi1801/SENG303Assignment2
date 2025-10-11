@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
-                        NavHost(navController = navController, startDestination = "GamePlay") {
+                        NavHost(navController = navController, startDestination = "Leaderboard") {
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController, socialLeaderboardViewModel)
                             }

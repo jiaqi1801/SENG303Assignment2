@@ -46,13 +46,9 @@ fun SocialLeaderboardScreen(
         .getAll()
         .collectAsState(initial = emptyList())
 
+    val usersOnleaderboardList by socialLeaderboardViewModel.leaderboardList.collectAsState()
+
     LaunchedEffect(Unit) {
-//        val helper = NotificationHelper(context)
-//        helper.showNotification(
-//            context,
-//            title = "Test Notification",
-//            content = "Notifications working!"
-//        )
         socialLeaderboardViewModel.checkLeaderboard(1)
     }
 
@@ -67,7 +63,7 @@ fun SocialLeaderboardScreen(
         }
 
         items (
-            items = users.sortedByDescending { it.uid }
+            items = usersOnleaderboardList
         ) { user ->
             UserItem(navController, user)
             HorizontalDivider()
@@ -94,13 +90,17 @@ fun UserItem(
                 .fillMaxWidth()
         ) {
             Text(
-                text = user.uid.toString(),
+                text = user.firstName + user.lastName,
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = user.firstName,
+                text = user.uid.toString(),
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                text = user.distance.toString(),
                 style = MaterialTheme.typography.bodyLarge
             )
         }
