@@ -1,12 +1,5 @@
-package nz.ac.canterbury.seng303.seng303_assignment_2
+package nz.ac.canterbury.seng303.seng303_assignment_2.screens
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
-import android.os.Build
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +12,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -27,11 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat.getSystemService
 import androidx.navigation.NavController
+import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
-import nz.ac.canterbury.seng303.seng303_assignment_2.util.NotificationHelper
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 
 @Composable
@@ -40,7 +30,7 @@ fun SocialLeaderboardScreen(
     socialLeaderboardViewModel: SocialLeaderboardViewModel
 ) {
     val context = LocalContext.current
-    val db = AppDatabase.getInstance(context)
+    val db = AppDatabase.Companion.getInstance(context)
     val userDao = db.userDao()
     val users by db.userDao()
         .getAll()
