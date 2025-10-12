@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.compose.foundation)
     val room_version = "2.8.1"
 
 
