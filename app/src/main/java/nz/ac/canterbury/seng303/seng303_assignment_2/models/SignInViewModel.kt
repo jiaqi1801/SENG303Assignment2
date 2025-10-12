@@ -13,6 +13,7 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 
 class SignInViewModel(private val userRepository: UserRepository,
                       private val navController: NavController) : ViewModel() {
@@ -49,8 +50,10 @@ class SignInViewModel(private val userRepository: UserRepository,
         viewModelScope.launch(Dispatchers.Main) {
             val resultOfValidation = userRepository.validateHashedPassword(userName, password)
             if (resultOfValidation) {
+                val user = userRepository.getUserByUserName(userName)
+                UserSessionManager(context).saveUserId(user.uid)
                 resetViewModelState()
-                navController.navigate("Leaderboard")
+                navController.navigate("UserProfile")
             } else {
                 updateUserCredentialsState(false)
             }

@@ -33,7 +33,7 @@ class SocialLeaderboardViewModel(
     val currentUser: User?
         get() = _leaderboardList.value.find { it.uid == currentUserId }
 
-    // call this function when add new friends or update distance
+    // call this function when add new friends or update distance, and also when leaderboard resets
     fun updateLeaderboard() {
         viewModelScope.launch {
             val leaderboard = friendDao.getFriendsByUserId(currentUserId).sortedByDescending { it.distance }
