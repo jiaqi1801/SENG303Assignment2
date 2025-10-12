@@ -26,7 +26,6 @@ class SocialLeaderboardViewModel(
     private val _timeLeft = MutableStateFlow("")
     val timeLeft: StateFlow<String> = _timeLeft
     private val notificationHelper = NotificationHelper(context)
-
     private val _leaderboardList = MutableStateFlow<List<User>>(emptyList())
     val leaderboardList: StateFlow<List<User>> = _leaderboardList
 

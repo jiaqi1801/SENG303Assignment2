@@ -42,6 +42,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.FriendListScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.Settings
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.SignUpScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.SocialLeaderboardScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInComponent
@@ -172,7 +173,10 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
-                        NavHost(navController = navController, startDestination = "UserProfile") {
+                        NavHost(navController = navController, startDestination = "SignUp") {
+                            composable("SignUp") {
+                                SignUpScreen(signInViewModel)
+                            }
                             composable("FriendList") {
                                 FriendListScreen(navController, 1, friendViewModel)
                             }

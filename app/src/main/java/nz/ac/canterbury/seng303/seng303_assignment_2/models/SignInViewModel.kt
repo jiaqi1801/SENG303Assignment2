@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.models
 
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,6 +22,10 @@ class SignInViewModel(
     private val navController: NavController,
     private val context: Context
 ) : ViewModel() {
+    var firstName by mutableStateOf("")
+        private set
+    var lastName by mutableStateOf("")
+        private set
     var userName by mutableStateOf("")
         private set
     var password by mutableStateOf("")
@@ -28,18 +33,33 @@ class SignInViewModel(
     var userCredentialsState by mutableStateOf(false)
         private set
 
+    var firstNameError by mutableStateOf<String?>(null)
+        private set
+    var lastNameError by mutableStateOf<String?>(null)
+        private set
     var usernameError by mutableStateOf<String?>(null)
+        private set
+    var passwordError by mutableStateOf<String?>(null)
+        private set
 
     fun updateUserCredentialsState(newState: Boolean) {
         userCredentialsState = newState
     }
-
+    fun updateFirstName(newFirstName: String) {
+        firstName = newFirstName
+        firstNameError = null
+    }
+    fun updateLastName(newLastName: String) {
+        lastName = newLastName
+        lastNameError = null
+    }
     fun updateUserName(newUsername: String) {
         userName = newUsername
+        usernameError = null
     }
-
     fun updatePassword(newPassword: String) {
         password = newPassword
+        passwordError = null
     }
 
     private fun resetViewModelState() {
@@ -48,7 +68,7 @@ class SignInViewModel(
         updateUserCredentialsState(false)
     }
 
-    fun checkPasswordValidity(password: String): Boolean {
+    private fun checkPasswordValidity(password: String): Boolean {
         val containUpperCase = password.any {it.isUpperCase()}
         val containLowerCase = password.any {it.isLowerCase()}
         val containNumber = password.any {it.isDigit()}
@@ -61,6 +81,7 @@ class SignInViewModel(
             try {
                 userRepository.registerUser(username, password, firstName, lastName)
                 usernameError = null
+                navController.navigate("UserProfile")
             } catch (e: Exception) {
                 if(e.message?.contains("Username already exists") == true) {
                     usernameError = "Username already exists"
@@ -69,6 +90,35 @@ class SignInViewModel(
                 }
             }
         }
+    }
+
+    fun submitRegistration() {
+        var valid = true
+
+        if (firstName.isBlank()) {
+            firstNameError = "First name is required"
+            valid = false
+        }
+        if (lastName.isBlank()) {
+            lastNameError = "Last name is required"
+            valid = false
+        }
+        if (userName.isBlank()) {
+            usernameError = "Username is required"
+            valid = false
+        }
+        if (password.isBlank()) {
+            passwordError = "Password is required"
+            valid = false
+        } else if (!checkPasswordValidity(password)) {
+            passwordError = "Password must have at least 6 characters, 1 upper, 1 lower, 1 number"
+            valid = false
+        }
+
+        if (!valid) return
+
+        registerUser(userName, password, firstName, lastName)
+        Toast.makeText(context, "added user", Toast.LENGTH_SHORT).show()
     }
 
     fun submitForm() {
