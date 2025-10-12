@@ -99,7 +99,6 @@ class MainActivity : ComponentActivity() {
                 val appDatabase = AppDatabase.getInstance(applicationContext)
                 val userDao = appDatabase.userDao()
                 val userRepository = UserRepository(Dispatchers.IO, userDao)
-                loadSampleData(userRepository, appDatabase)
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
 

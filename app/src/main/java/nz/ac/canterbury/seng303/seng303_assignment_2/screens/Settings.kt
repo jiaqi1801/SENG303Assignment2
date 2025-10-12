@@ -41,6 +41,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewMode
 fun Settings(settingsViewModel: SettingsViewModel, navController: NavController, userId: Int) {
 
     val ctx = LocalContext.current
+    settingsViewModel.getPreferences(userId)
     val selectedPacman by settingsViewModel.selectedPacman.collectAsStateWithLifecycle()
 
 

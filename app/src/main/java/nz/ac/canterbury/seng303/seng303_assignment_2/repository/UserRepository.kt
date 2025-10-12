@@ -52,6 +52,10 @@ class UserRepository(
     }
 
     suspend fun updatePreferences(userId: Int, preferences: UserPreferences) {
-        userDao.updatePreferencesByUser(userId, preferences)
+        val user = userDao.getUserByUserId(userId)
+        if (user != null) {
+            val updatedUser = user.copy(preferences = preferences)
+            userDao.updateUser(updatedUser)
+        }
     }
 }

@@ -36,6 +36,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val userPreferences: UserPreferences = userRepository.getPreferences(userId)
             _selectedPacman.update { userPreferences.pacman }
+            _selectedColour.update { userPreferences.foodColour }
         }
     }
 
