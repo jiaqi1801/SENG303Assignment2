@@ -4,6 +4,7 @@ import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.comparePassword
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.generateHash
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 
@@ -24,6 +25,23 @@ class UserRepository(
             userDao.deleteAll()
             userDao.insertAll(*sampleUsers.toTypedArray())
         }
+    }
+
+    suspend fun registerUser(username: String, password: String, firstName: String, lastName: String) {
+        val usernameExisted = userDao.isUsernameTaken(username)
+        if (usernameExisted > 0) {
+            throw Exception("Username already exists")
+        }
+
+        val hashed = generateHash(password)
+        val newUser = User(
+            userName = username,
+            firstName = firstName,
+            lastName = lastName,
+            hashedPassword = hashed.hashedPassword,
+            salt = hashed.salt
+        )
+        userDao.addUser(newUser)
     }
 
     suspend fun updateDistance(userId: Int, distance: Float) {

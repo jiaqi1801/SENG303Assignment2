@@ -2,21 +2,25 @@ package nz.ac.canterbury.seng303.seng303_assignment_2.models
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.generateHash
 
-@Entity
+@Entity(
+    tableName = "user",
+    indices = [Index(value = ["username"], unique = true)]
+)
 data class User(
-    @PrimaryKey val uid: Int,
+    @PrimaryKey(autoGenerate = true) val uid: Int = 0,
     @ColumnInfo(name = "username") val userName: String,
     @ColumnInfo(name = "first_name") val firstName: String,
     @ColumnInfo(name = "last_name") val lastName: String,
     @ColumnInfo(name = "hashed_password") val hashedPassword: String,
     @ColumnInfo(name = "salt") val salt: String,
-    @ColumnInfo(name = "steps") val steps: Int,
-    @ColumnInfo(name = "description") val description: String,
-    @ColumnInfo(name = "distance") val distance: Float,
-    @ColumnInfo(name = "points") val points: Int
+    @ColumnInfo(name = "steps") val steps: Int = 0,
+    @ColumnInfo(name = "description") val description: String = "",
+    @ColumnInfo(name = "distance") val distance: Float = 0f,
+    @ColumnInfo(name = "points") val points: Int = 0
 ) {
     companion object {
         fun getSampleData(): List<User> {

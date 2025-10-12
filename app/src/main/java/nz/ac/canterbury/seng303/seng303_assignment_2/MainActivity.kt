@@ -105,6 +105,7 @@ class MainActivity : ComponentActivity() {
                 val extras = MutableCreationExtras().apply {
                     set(SignInViewModel.USER_REPOSITORY, userRepository)
                     set(SignInViewModel.NAV_CONTROLLER, navController)
+                    set(SignInViewModel.CONTEXT, context)
                 }
 
                 val signInViewModel: SignInViewModel = viewModel(
