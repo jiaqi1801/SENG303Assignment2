@@ -11,11 +11,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
-import nz.ac.canterbury.seng303.seng303_assignment_2.SocialLeaderboardScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.NotificationHelper
+import java.util.Calendar
 
 class SocialLeaderboardViewModel(
     private val userDao: UserDao,
@@ -23,7 +23,8 @@ class SocialLeaderboardViewModel(
     private val context: Context,
     val currentUserId: Int
 ) : ViewModel() {
-
+    private val _timeLeft = MutableStateFlow("")
+    val timeLeft: StateFlow<String> = _timeLeft
     private val notificationHelper = NotificationHelper(context)
 
     private val _leaderboardList = MutableStateFlow<List<User>>(emptyList())
@@ -35,7 +36,7 @@ class SocialLeaderboardViewModel(
     // call this function when add new friends or update distance
     fun updateLeaderboard() {
         viewModelScope.launch {
-            val leaderboard = friendDao.getFriendsForLeaderboard(currentUserId).sortedByDescending { it.distance }
+            val leaderboard = friendDao.getFriendsByUserId(currentUserId).sortedByDescending { it.distance }
             _leaderboardList.value = leaderboard
         }
     }
@@ -60,6 +61,29 @@ class SocialLeaderboardViewModel(
         }
     }
 
+    fun startCountdownToMidnight() {
+        viewModelScope.launch {
+            while (true) {
+                val now = Calendar.getInstance()
+                val midnight = Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                    add(Calendar.DAY_OF_MONTH, 1)
+                }
+
+                val diff = midnight.timeInMillis - now.timeInMillis
+                val hours = diff / (1000 * 60 * 60)
+                val minutes = (diff / (1000 * 60)) % 60
+                val seconds = (diff / 1000) % 60
+
+                _timeLeft.value = String.format("%02d:%02d:%02d", hours, minutes, seconds)
+
+                kotlinx.coroutines.delay(1000) // update every second
+            }
+        }
+    }
     companion object {
         val CONTEXT = object : CreationExtras.Key<Context> {}
         val CURRENT_USER_ID = object : CreationExtras.Key<Int> {}

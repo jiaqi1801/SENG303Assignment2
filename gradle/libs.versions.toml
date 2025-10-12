@@ -18,7 +18,6 @@ playServicesLocation = "21.3.0"
 navigationCompose = "2.9.5"
 workRuntimeKtx = "2.10.5"
 foundation = "1.9.2"
-foundation = "1.9.2"
 
 [libraries]
 android-ndk27 = { module = "com.mapbox.maps:android-ndk27", version.ref = "androidNdk27" }
@@ -44,7 +43,6 @@ play-services-location = { module = "com.google.android.gms:play-services-locati
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "foundation" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workRuntimeKtx" }
-androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "foundation" }
 
 [plugins]
 android-room = {id = 'androidx.room'}

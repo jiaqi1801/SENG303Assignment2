@@ -34,25 +34,31 @@ fun SocialLeaderboardScreen(
     val db = AppDatabase.Companion.getInstance(context)
     val userDao = db.userDao()
     val users by userDao.getLeaderboard().collectAsState(initial = emptyList())
+    val usersOnLeaderboardList by socialLeaderboardViewModel.leaderboardList.collectAsState(initial = emptyList()) // check on this, change to users if not working
     val currentUserId = 3
+    val timeleft by socialLeaderboardViewModel.timeLeft.collectAsState()
 
     LaunchedEffect(Unit) {
-//        val helper = NotificationHelper(context)
-//        helper.showNotification(
-//            context,
-//            title = "Test Notification",
-//            content = "Notifications working!"
-//        )
-        socialLeaderboardViewModel.checkLeaderboard(1)
+        socialLeaderboardViewModel.checkLeaderboard(currentUserId)
+        socialLeaderboardViewModel.startCountdownToMidnight()
     }
 
     LazyColumn {
         item {
-            Text(
-                text = "Leaderboard",
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(16.dp),
-            )
+            Row (
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Leaderboard",
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(16.dp),
+                )
+                Text(text = "Reset in: $timeleft")
+            }
             HorizontalDivider()
         }
 
