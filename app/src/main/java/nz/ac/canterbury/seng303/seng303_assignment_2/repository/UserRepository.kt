@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng303.seng303_assignment_2.repository
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserPreferences
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.comparePassword
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
@@ -44,5 +45,13 @@ class UserRepository(
 
     suspend fun updatePoints(userId: Int, points: Int) {
         userDao.updatePoints(userId, points)
+    }
+
+    suspend fun getPreferences(userId: Int): UserPreferences {
+        return userDao.getPreferencesByUser(userId)
+    }
+
+    suspend fun updatePreferences(userId: Int, preferences: UserPreferences) {
+        userDao.updatePreferencesByUser(userId, preferences)
     }
 }

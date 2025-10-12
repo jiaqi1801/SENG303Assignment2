@@ -7,6 +7,7 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserDistance
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserPreferences
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserCredentials
 
 @Dao
@@ -51,4 +52,10 @@ interface UserDao {
 
     @Query("UPDATE User SET distance = 0")
     suspend fun resetAllDistances()
+
+    @Query("UPDATE user SET preferences = :preferences WHERE uid = :userId")
+    suspend fun updatePreferencesByUser(userId: Int, preferences: UserPreferences)
+
+    @Query("SELECT preferences FROM user WHERE uid = :userId")
+    suspend fun getPreferencesByUser(userId: Int): UserPreferences
 }

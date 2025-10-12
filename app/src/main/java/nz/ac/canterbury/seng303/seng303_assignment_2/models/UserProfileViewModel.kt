@@ -27,13 +27,11 @@ class UserProfileViewModel(
     fun loadUserProfile(userId: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             val user = userRepository.getUserById(userId)
-            val totalSteps = user?.steps ?: 0
             val leaderboardRank = 1
             val description = user?.description ?: ""
 
             state.value = UserProfileState(
                 user = user,
-                totalSteps = totalSteps,
                 leaderboardRank = leaderboardRank
             )
         }

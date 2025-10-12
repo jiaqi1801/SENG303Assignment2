@@ -91,6 +91,7 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.runtime.android)
     implementation(libs.androidx.navigation.compose.android)
+    implementation(libs.gson)
 
     implementation(libs.android.ndk27)
     implementation(libs.maps.compose.ndk27)

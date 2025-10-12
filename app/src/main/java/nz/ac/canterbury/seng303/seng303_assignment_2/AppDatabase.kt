@@ -4,14 +4,15 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import nz.ac.canterbury.seng303.seng303_assignment_2.dao.DistanceDao
+import androidx.room.TypeConverters
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.DistanceRecord
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.Converter
 
-@Database(entities = [User::class, Friend::class], version = 8)
+@Database(entities = [User::class, Friend::class], version = 9)
+@TypeConverters(Converter::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun friendDao(): FriendDao
