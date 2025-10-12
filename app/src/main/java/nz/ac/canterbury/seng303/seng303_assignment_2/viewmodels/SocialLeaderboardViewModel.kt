@@ -15,7 +15,6 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.SocialLeaderboardScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
-import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.NotificationHelper
 
 class SocialLeaderboardViewModel(

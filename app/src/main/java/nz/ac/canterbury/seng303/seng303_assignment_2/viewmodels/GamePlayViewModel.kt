@@ -19,14 +19,27 @@ class GamePlayViewModel(
     private val _distance = MutableStateFlow(0F)
     val distance: StateFlow<Float> = _distance
 
+    private val _points = MutableStateFlow(0)
+    val points: StateFlow<Int> = _points
+
     fun addDistance(distanceKM: Float) {
         _distance.update { it + distanceKM }
     }
 
-    fun saveDistanceDB(userId: Int) {
+    fun addPoints(points: Int) {
+        _points.update { it + points }
+    }
+
+    fun saveGameResultsToDB(userId: Int) {
         viewModelScope.launch {
+            userRepository.updatePoints(userId, _points.value)
             userRepository.updateDistance(userId, _distance.value)
         }
+    }
+
+    fun clear() {
+        _distance.update { 0F }
+        _points.update { 0 }
     }
 
     companion object {

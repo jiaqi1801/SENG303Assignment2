@@ -9,17 +9,23 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.DirectionsRun
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Leaderboard
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.modifier.modifierLocalOf
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.viewmodel.MutableCreationExtras
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -28,14 +34,15 @@ import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.FriendListScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.Settings
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.SocialLeaderboardScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInComponent
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
@@ -43,7 +50,6 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.scheduleDailyReset
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
-import kotlin.math.sign
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
 
 class MainActivity : ComponentActivity() {
@@ -51,8 +57,13 @@ class MainActivity : ComponentActivity() {
     private lateinit var locationPermission: LocationPermission
     private lateinit var fusedLocationProvider: FusedLocationProviderClient
 
+    data class NavItem(
+        val label: String,
+        val icon: ImageVector,
+        val route: String
+    )
 
-   fun loadSampleData(userRepository: UserRepository, appDatabase: AppDatabase) {
+    fun loadSampleData(userRepository: UserRepository, appDatabase: AppDatabase) {
         lifecycle.coroutineScope.launch {
             withContext(Dispatchers.IO) {
                 userRepository.loadSampleData()
@@ -130,12 +141,45 @@ class MainActivity : ComponentActivity() {
                     }
                 )
 
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    bottomBar = {
+                        NavigationBar {
+                            val navItems = listOf(
+                                NavItem("Profile", Icons.Default.AccountCircle, "UserProfile"),
+                                NavItem("Game", Icons.Default.DirectionsRun, "GamePlay"),
+                                NavItem("Friends", Icons.Default.Group, "FriendList"),
+                                NavItem("Leaderboard", Icons.Default.Leaderboard, "Leaderboard")
+                            )
 
-                        NavHost(navController = navController, startDestination = "Leaderboard") {
+                            val navBackStackEntry by navController.currentBackStackEntryAsState()
+                            val currentScreen = navBackStackEntry?.destination?.route
+
+                            for (i in navItems) {
+                                NavigationBarItem(
+                                    selected = currentScreen == i.route,
+                                    onClick = {
+                                        if (currentScreen != i.route) {
+                                            navController.navigate(i.route)
+                                        }
+                                    },
+                                    icon = { Icon(i.icon, contentDescription = i.label) },
+                                    label = { Text(i.label) }
+                                )
+                            }
+                        }
+                    }
+                ) { innerPadding ->
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        NavHost(navController = navController, startDestination = "UserProfile") {
+                            composable("FriendList") {
+                                FriendListScreen(navController, 1, friendViewModel)
+                            }
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(navController, socialLeaderboardViewModel)
+                            }
+                            composable("UserProfile") {
+                                UserProfile(navController, userProfileViewModel)
                             }
                             composable("SignIn") {
                                 SignInComponent(
@@ -146,11 +190,15 @@ class MainActivity : ComponentActivity() {
                                     submitAccountForm = { signInViewModel.submitForm() }
                                 )
                             }
+                            composable("Settings") {
+                                Settings()
+                            }
                             composable("GamePlay") {
                                 GamePlay(
                                     locationPermission,
                                     fusedLocationProvider,
-                                    gamePlayViewModel
+                                    gamePlayViewModel,
+                                    1
                                 )
                             }
                             composable("FriendList") {
@@ -159,9 +207,6 @@ class MainActivity : ComponentActivity() {
                                     4,
                                     friendViewModel
                                 )
-                            }
-                            composable("UserProfile") {
-                                UserProfile(viewModel = userProfileViewModel)
                             }
                         }
                     }

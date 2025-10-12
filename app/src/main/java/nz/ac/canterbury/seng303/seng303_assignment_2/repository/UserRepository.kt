@@ -37,4 +37,12 @@ class UserRepository(
     suspend fun getUserById(userId: Int): User? {
         return userDao.getUserByUserId(userId)
     }
+
+    suspend fun getPoints(userId: Int): Int {
+        return userDao.getPointsByUser(userId)
+    }
+
+    suspend fun updatePoints(userId: Int, points: Int) {
+        userDao.updatePoints(userId, points)
+    }
 }
