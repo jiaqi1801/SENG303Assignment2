@@ -24,6 +24,7 @@ interface UserDao {
 
     @Query("DELETE FROM user")
     fun deleteAll(): Unit
+
     @Delete
     fun delete(user: User)
 
