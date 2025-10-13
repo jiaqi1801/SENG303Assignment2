@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.FoodColours
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Pacman
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserPreferences
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
@@ -21,7 +22,7 @@ class SettingsViewModel(
 
     private val _selectedPacman = MutableStateFlow(Pacman.defaultPacman())
     val selectedPacman: StateFlow<Pacman> = _selectedPacman
-    private val _selectedColour = MutableStateFlow(Color.White)
+    private val _selectedColour = MutableStateFlow(FoodColours.PINK)
     val selectedColour: StateFlow<Color> = _selectedColour
 
     fun selectPacman(pacman: Pacman) {
