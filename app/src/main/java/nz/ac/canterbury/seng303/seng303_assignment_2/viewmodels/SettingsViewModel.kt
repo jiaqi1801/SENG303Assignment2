@@ -1,0 +1,62 @@
+package nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels
+
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.Pacman
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserPreferences
+import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
+
+class SettingsViewModel(
+    val userRepository: UserRepository
+) : ViewModel() {
+
+    private val _selectedPacman = MutableStateFlow(Pacman.defaultPacman())
+    val selectedPacman: StateFlow<Pacman> = _selectedPacman
+    private val _selectedColour = MutableStateFlow(Color.White)
+    val selectedColour: StateFlow<Color> = _selectedColour
+
+    fun selectPacman(pacman: Pacman) {
+        _selectedPacman.update { pacman }
+    }
+
+    fun selectColour(colour: Color) {
+        _selectedColour.update { colour }
+    }
+
+    fun getPreferences(userId: Int) {
+        viewModelScope.launch {
+            val userPreferences: UserPreferences = userRepository.getPreferences(userId)
+            _selectedPacman.update { userPreferences.pacman }
+            _selectedColour.update { userPreferences.foodColour }
+        }
+    }
+
+    fun savePreferences(userId: Int) {
+        viewModelScope.launch {
+            val userPreferences = UserPreferences(selectedColour.value, selectedPacman.value)
+            userRepository.updatePreferences(userId, userPreferences)
+        }
+    }
+
+    companion object {
+        val USER_REPOSITORY = object : CreationExtras.Key<UserRepository> {}
+
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val userRepository = this[USER_REPOSITORY] as UserRepository
+                SettingsViewModel(
+                    userRepository = userRepository
+                )
+            }
+        }
+    }
+}

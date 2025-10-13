@@ -53,6 +53,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.util.scheduleDailyReset
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -100,7 +101,6 @@ class MainActivity : ComponentActivity() {
                 val appDatabase = AppDatabase.getInstance(applicationContext)
                 val userDao = appDatabase.userDao()
                 val userRepository = UserRepository(Dispatchers.IO, userDao)
-                loadSampleData(userRepository, appDatabase)
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
                 val currentUserId = UserSessionManager(context).getUserId()
@@ -142,6 +142,13 @@ class MainActivity : ComponentActivity() {
                     factory = GamePlayViewModel.Factory,
                     extras = MutableCreationExtras().apply {
                         set(GamePlayViewModel.USER_REPOSITORY, userRepository)
+                    }
+                )
+
+                val settingsViewModel: SettingsViewModel = viewModel(
+                    factory = SettingsViewModel.Factory,
+                    extras = MutableCreationExtras().apply {
+                        set(SettingsViewModel.USER_REPOSITORY, userRepository)
                     }
                 )
 
@@ -198,7 +205,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             composable("Settings") {
-                                Settings()
+                                Settings(settingsViewModel, navController, 1)
                             }
                             composable("GamePlay") {
                                 GamePlay(
