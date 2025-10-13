@@ -1,9 +1,16 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.ui.components
 
 import InputTextFieldStateHolder
+import android.app.Application
 import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
@@ -13,13 +20,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.MutableCreationExtras
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.google.gson.internal.Primitives
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.view.SignInComponent
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignUpViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 
 
 enum class SignInPageTabs {
@@ -32,16 +45,49 @@ enum class SignInPageTabs {
 @Composable
 
 
-fun SignInPage(signIn: () -> Unit,
-               signUp: () -> Unit,
-               signInUserName: InputTextFieldStateHolder,
-               signInPassword: InputTextFieldStateHolder,
-               signUpUserName: InputTextFieldStateHolder,
-               signUpPassword: InputTextFieldStateHolder,
-               firstName: InputTextFieldStateHolder,
-               lastName: InputTextFieldStateHolder) {
+fun SignInPage(application: Application,
+               userRepository: UserRepository,
+               navController: NavController) {
     var selectedTab by remember { mutableStateOf(SignInPageTabs.SIGNIN_PAGE) }
-    Column() {
+
+
+    val signInExtras = MutableCreationExtras().apply {
+        set(SignInViewModel.USER_REPOSITORY, userRepository)
+        set(SignInViewModel.NAV_CONTROLLER, navController)
+        set(SignInViewModel.APPLICATION_KEY, application)
+    }
+
+    val signUpExtras = MutableCreationExtras().apply {
+        set(SignUpViewModel.USER_REPOSITORY, userRepository)
+        set(SignUpViewModel.NAV_CONTROLLER, navController)
+        set(SignUpViewModel.APPLICATION_KEY, application)
+
+    }
+
+    val signInViewModel: SignInViewModel = viewModel(
+        factory = SignInViewModel.Factory,
+        extras = signInExtras
+    )
+
+    val signUpViewModel: SignUpViewModel = viewModel(
+        factory = SignUpViewModel.Factory,
+        extras = signUpExtras
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Welcome to Walkman",
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
         PrimaryTabRow(
             selectedTabIndex = selectedTab.ordinal,
 
@@ -63,34 +109,18 @@ fun SignInPage(signIn: () -> Unit,
 
         when (selectedTab) {
             SignInPageTabs.SIGNIN_PAGE ->
-                SignInComponent(signIn, signInUserName, signInPassword)
+                SignInComponent({signInViewModel.signIn()}, signInViewModel.userName, signInViewModel.password)
 
             SignInPageTabs.SIGNUP_PAGE ->
-                SignUp(signUp, signUpUserName, signUpPassword, firstName, lastName)
+                SignUp({signUpViewModel.signUp()},
+                    signUpViewModel.userName,
+                    signUpViewModel.password,
+                    signUpViewModel.firstName,
+                    signUpViewModel.lastName)
         }
     }
 
 
 }
 
-@Preview(showBackground = true, widthDp = 400, heightDp = 800)
-@Composable
-fun SignInComponentPreview() {
-    val testSignInUsername = InputTextFieldStateHolder(false, "abc123", "Username")
-    val testSignInPassword = InputTextFieldStateHolder(true, "****", "Password")
-    val testSignUpUsername = InputTextFieldStateHolder(false, "abc123", "Username")
-    val testSignUpPassword = InputTextFieldStateHolder(true, "****", "Password")
-    val testFirstname = InputTextFieldStateHolder(false, "Joe", "First name")
-    val testLastname = InputTextFieldStateHolder(false, "Blogs", "Lastname")
-
-    SignInPage({Log.i("TODO", "TODO")},
-        {Log.i("SIGN_UP", "TEST_SUCCESS")},
-                    testSignInUsername,
-                    testSignInPassword,
-                    testSignUpUsername,
-                    testSignUpPassword,
-                    testFirstname,
-                    testLastname
-    )
-}
 

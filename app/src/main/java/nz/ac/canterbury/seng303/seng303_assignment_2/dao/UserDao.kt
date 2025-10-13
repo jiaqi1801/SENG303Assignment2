@@ -35,7 +35,7 @@ interface UserDao {
     fun delete(user: User)
 
     @Query(value = "SELECT hashed_password AS hashedPassword, salt FROM user WHERE username = :userName")
-    suspend fun getUserStoredCredentials(userName: String): UserCredentials
+    suspend fun getUserStoredCredentials(userName: String): List<UserCredentials>
 
     @Query("UPDATE user SET distance = distance + :distance WHERE uid = :userId")
     suspend fun updateDistance(userId: Int, distance: Float)
@@ -45,6 +45,10 @@ interface UserDao {
 
     @Query("SELECT * FROM user WHERE uid = :userId")
     suspend fun getUserByUserId(userId: Int): User?
+
+    @Query("SELECT * FROM user WHERE username = :username")
+    suspend fun getUserByUsername(username: String): List<User>
+
 
     @Query("SELECT points FROM user WHERE uid = :userId")
     suspend fun getPointsByUser(userId: Int): Int

@@ -1,4 +1,5 @@
 import android.renderscript.ScriptGroup
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,7 +22,7 @@ class InputTextFieldStateHolder(private val isSecret: Boolean,
 
     fun updateTextField(newValue: String) {
         textFieldValue = newValue
-        updateSecretState()
+        updateFieldState()
     }
 
     fun isReadyToSubmit(): Boolean {
@@ -29,28 +30,35 @@ class InputTextFieldStateHolder(private val isSecret: Boolean,
     }
 
 
+    private fun isValidPassword(): Boolean {
+        return textFieldValue.any {c -> c.isDigit()} &&
+                textFieldValue.any {c -> c.isLowerCase()} &&
+                textFieldValue.any {c -> c.isUpperCase()} &&
+                textFieldValue.length >= 6
+    }
 
     private fun updateSecretState() {
-        if (textFieldValue.length < 5) {
-            textFieldState = InputTextFieldState.INVALID
-            helperText = "invalid field"
-        } else {
-            textFieldState = InputTextFieldState.VALID
+
+        if (isValidPassword()) {
             helperText = ""
+            textFieldState = InputTextFieldState.VALID
+        } else {
+            helperText = "The password field must be at least 6 characters long and contain one of: lower, upper, numeric value"
+            textFieldState = InputTextFieldState.INCOMPLETE
         }
     }
 
     private fun updateTextFieldState() {
         if (textFieldValue.length < 2) {
-            textFieldState = InputTextFieldState.INVALID
-            helperText = "The length must be greater than two characters"
+            helperText = "The length of this field must be greater than two characters."
+            textFieldState = InputTextFieldState.INCOMPLETE
         } else {
-            textFieldState = InputTextFieldState.VALID
             helperText = ""
+            textFieldState = InputTextFieldState.VALID
         }
     }
 
-    fun updateFieldState(newState: InputTextFieldState) {
+    fun updateFieldState() {
         if (isSecret) {
             updateSecretState()
         } else {
@@ -60,7 +68,7 @@ class InputTextFieldStateHolder(private val isSecret: Boolean,
 
     fun reset() {
         updateTextField("")
-        updateFieldState(InputTextFieldState.UNSET)
+        textFieldState = InputTextFieldState.UNSET
         helperText = ""
     }
 

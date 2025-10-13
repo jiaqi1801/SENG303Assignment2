@@ -23,6 +23,17 @@ data class User(
     @ColumnInfo(name = "points") val points: Int = 0
 ) {
     companion object {
+
+        fun getNullUser(): User {
+            return User(-1,
+                        "",
+                        "",
+                        "", "", "", -1, "", -1.0f, -1)
+        }
+
+        fun isNullUser(user: User): Boolean {
+            return user == getNullUser()
+        }
         fun getSampleData(): List<User> {
             val defaultPasswords = listOf(
                 generateHash("default"),

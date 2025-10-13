@@ -19,7 +19,13 @@ class UserRepository(
     suspend fun validateHashedPassword(userName: String, plainTextPassword: String): Boolean {
         return withContext(coroutineContext) {
             val userCredentials = userDao.getUserStoredCredentials(userName)
-            comparePassword(plainTextPassword, userCredentials)
+            comparePassword(plainTextPassword, userCredentials[0])
+        }
+    }
+
+    suspend fun userInDb(userName: String): Boolean {
+        return withContext(defaultContext) {
+            userDao.getUserStoredCredentials(userName).size == 1
         }
     }
 
@@ -47,6 +53,14 @@ class UserRepository(
         )
         userDao.addUser(newUser)
         return newUser
+    }
+
+
+    suspend fun getUserByUserName(username: String): User {
+        return withContext(defaultContext) {
+            userDao.getUserByUsername(username).getOrElse(0, {it -> User.getNullUser()})
+        }
+
     }
 
     suspend fun updateDistance(userId: Int, distance: Float) {

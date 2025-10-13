@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -34,7 +35,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,17 +46,13 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInPage
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.FriendListScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.Settings
-import nz.ac.canterbury.seng303.seng303_assignment_2.screens.SignUpScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.SocialLeaderboardScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
-import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInComponent
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
-import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.scheduleDailyReset
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
-import nz.ac.canterbury.seng303.seng303_assignment_2.view.SignInComponent
 
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
@@ -72,8 +68,7 @@ class MainActivity : ComponentActivity() {
         val route: String
     )
 
-    fun loadSampleData(userRepository: UserRepository, appDatabase: AppDatabase) {
-   fun loadSampleData(userRepository: UserRepository) {
+   fun loadSampleData(userRepository: UserRepository, appDatabase: AppDatabase) {
         lifecycle.coroutineScope.launch {
             withContext(Dispatchers.IO) {
                 userRepository.loadSampleData()
@@ -113,25 +108,8 @@ class MainActivity : ComponentActivity() {
                 val currentDestination = navBackStackEntry.value?.destination?.route
                 val currentUserId = UserSessionManager(context).getUserId()
 
-                val signInExtras = MutableCreationExtras().apply {
-                    set(SignInViewModel.USER_REPOSITORY, userRepository)
-                    set(SignInViewModel.NAV_CONTROLLER, navController)
-                }
 
-                val signUpExtras = MutableCreationExtras().apply {
-                    set(SignUpViewModel.USER_REPOSITORY, userRepository)
-                    set(SignUpViewModel.NAV_CONTROLLER, navController)
-                }
 
-                val signInViewModel: SignInViewModel = viewModel(
-                    factory = SignInViewModel.Factory,
-                    extras = signInExtras
-                )
-
-                val signUpViewModel: SignUpViewModel = viewModel(
-                    factory = SignUpViewModel.Factory,
-                    extras = signUpExtras
-                )
 
                 val friendViewModel: FriendViewModel = viewModel(
                     factory = FriendViewModel.Factory,
@@ -192,10 +170,7 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
-                        NavHost(navController = navController, startDestination = "SignUp") {
-                            composable("SignUp") {
-                                SignUpScreen(signInViewModel)
-                            }
+                        NavHost(navController = navController, startDestination = "SignIn") {
                             composable("FriendList") {
                                 FriendListScreen(navController, 1, friendViewModel)
                             }
@@ -206,22 +181,11 @@ class MainActivity : ComponentActivity() {
                                 UserProfile(navController, userProfileViewModel)
                             }
                             composable("SignIn") {
-                                SignInPage(
-                                    signIn = {signInViewModel.signIn()},
-                                    signUp = {signUpViewModel.signUp()},
-                                    signInUserName = signInViewModel.userName,
-                                    signInPassword = signInViewModel.password,
-                                    signUpUserName = signUpViewModel.userName,
-                                    signUpPassword = signUpViewModel.password,
-                                    firstName = signUpViewModel.firstName,
-                                    lastName =  signUpViewModel.lastName
-                                SignInComponent(
-                                    signInViewModel.userName,
-                                    { signInViewModel.updateUserName(it) },
-                                    signInViewModel.password,
-                                    { signInViewModel.updatePassword(it) },
-                                    submitAccountForm = { signInViewModel.submitForm() }
+                                SignInPage(application,
+                                            userRepository,
+                                            navController,
                                 )
+
                             }
                             composable("Settings") {
                                 Settings()

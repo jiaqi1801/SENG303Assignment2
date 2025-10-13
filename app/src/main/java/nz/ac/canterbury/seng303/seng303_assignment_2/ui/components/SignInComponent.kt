@@ -3,13 +3,18 @@ package nz.ac.canterbury.seng303.seng303_assignment_2.ui.components
 import InputTextFieldStateHolder
 import android.util.Log
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
 import kotlin.math.sign
 
@@ -20,7 +25,7 @@ fun SignInComponent(signIn: () -> Unit,
                     password: InputTextFieldStateHolder) {
 
     return Column () {
-                TextField(userName.textFieldValue,
+                OutlinedTextField(userName.textFieldValue,
                     onValueChange = {it -> userName.updateTextField(it) },
                     label = {Text(userName.labelText)},
                     isError = userName.textFieldState == InputTextFieldState.INVALID,
@@ -28,7 +33,9 @@ fun SignInComponent(signIn: () -> Unit,
                     placeholder = {Text(userName.placeHolderText)}
                 )
 
-                TextField(password.textFieldValue,
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(password.textFieldValue,
                     onValueChange = {it -> password.updateTextField(it) },
                     label = {Text(password.labelText)},
                     isError = password.textFieldState == InputTextFieldState.INVALID,
@@ -36,6 +43,9 @@ fun SignInComponent(signIn: () -> Unit,
                     placeholder = {Text(password.placeHolderText)},
                     visualTransformation = PasswordVisualTransformation()
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
 
                 Button(
                     onClick = { signIn() },
