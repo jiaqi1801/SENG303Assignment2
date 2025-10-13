@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -161,21 +163,23 @@ fun Settings(settingsViewModel: SettingsViewModel, navController: NavController,
         Row(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
-            TextButton(
+            Button(
                 onClick = {
                     settingsViewModel.savePreferences(userId)
                     Toast.makeText(ctx, "Successfully saved your settings!", Toast.LENGTH_SHORT)
                         .show()
                     navController.navigate("UserProfile")
 
-                }
+                },
+                modifier = Modifier.padding(16.dp)
             ) {
                 Text(ctx.getString(R.string.save))
             }
-            TextButton(
+            Button(
                 onClick = {
                     navController.navigate("UserProfile")
-                }
+                },
+                modifier = Modifier.padding(16.dp)
             ) {
                 Text(ctx.getString(R.string.cancel))
             }

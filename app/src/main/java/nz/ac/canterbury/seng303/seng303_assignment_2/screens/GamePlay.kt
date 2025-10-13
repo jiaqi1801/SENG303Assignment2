@@ -86,6 +86,7 @@ fun GamePlay(
     val ctx = LocalContext.current
     val userPoints by gamePlayViewModel.points.collectAsStateWithLifecycle()
     val usersPacman by settingsViewModel.selectedPacman.collectAsStateWithLifecycle()
+    val usersFoodColour by settingsViewModel.selectedColour.collectAsStateWithLifecycle()
 
 //    ============================== Set up location provider ==============================
     val userDistance by gamePlayViewModel.distance.collectAsStateWithLifecycle()
@@ -265,7 +266,7 @@ fun GamePlay(
                 sourceState = geoJsonSource,
                 layerId = "pacman-food-layer",
             ) {
-                circleColor = ColorValue(Color(0xFFFF73D6))
+                circleColor = ColorValue(usersFoodColour)
                 circleRadius = DoubleValue(10.0)
                 circleOpacity = DoubleValue(0.8)
             }
