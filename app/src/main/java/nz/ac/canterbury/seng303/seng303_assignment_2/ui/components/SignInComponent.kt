@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng303.seng303_assignment_2.view
+package nz.ac.canterbury.seng303.seng303_assignment_2.ui.components
 
 import InputTextFieldStateHolder
 import android.util.Log

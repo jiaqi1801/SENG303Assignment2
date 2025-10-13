@@ -1,23 +1,17 @@
-package nz.ac.canterbury.seng303.seng303_assignment_2
+package nz.ac.canterbury.seng303.seng303_assignment_2.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
@@ -40,13 +34,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
-import kotlin.math.exp
 
 @Composable
 fun FriendListScreen(
@@ -58,12 +53,15 @@ fun FriendListScreen(
     val searchResults by friendViewModel.searchResults.collectAsState()
 
     val context = LocalContext.current
-    val db = AppDatabase.getInstance(context)
+    val db = AppDatabase.Companion.getInstance(context)
     val friendDao = db.friendDao()
-    var friends by remember { mutableStateOf<List<Friend>>(emptyList()) }
+    // var friends by remember { mutableStateOf<List<User>>(emptyList()) }
+    val friends by friendViewModel.friends.collectAsState()
+
 
     LaunchedEffect(currentUserId) {
-        friends = friendDao.getFriends(currentUserId)
+        delay(200)
+        friendViewModel.loadFriends(currentUserId)
     }
 
     LazyColumn {
@@ -88,9 +86,8 @@ fun FriendListScreen(
                         friendViewModel.searchUsers(queryId, currentUserId)
                     },
                     searchResults = searchResults,
-                    onUserClick = {
-
-                    }
+                    friendViewModel = friendViewModel,
+                    currentUserId = currentUserId
                 )
             }
         }
@@ -102,13 +99,12 @@ fun FriendListScreen(
             HorizontalDivider()
         }
     }
-
 }
 
 @Composable
 fun FriendItem(
     navController: NavController,
-    friend: Friend
+    friend: User
 ) {
     Row(
         modifier = Modifier
@@ -123,10 +119,13 @@ fun FriendItem(
                 .fillMaxWidth()
         ) {
             Text(
-                text = friend.fid.toString(),
-                style = MaterialTheme.typography.headlineSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                text = "${friend.firstName} ${friend.lastName}",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = "@${friend.userName}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             /*maybe also add in distance of friend's*/
@@ -140,11 +139,14 @@ fun SimpleSearchBar(
     textFieldState: TextFieldState,
     onSearch: (Int) -> Unit,
     searchResults: List<User>,
-    onUserClick: (User) -> Unit,
+    friendViewModel: FriendViewModel,
+    currentUserId: Int,
     modifier: Modifier = Modifier
 ) {
     // Controls expansion state of the search bar
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     Box(
         modifier
@@ -168,7 +170,7 @@ fun SimpleSearchBar(
                     },
                     expanded = expanded,
                     onExpandedChange = { expanded = it },
-                    placeholder = { Text("Search by User ID") },
+                    placeholder = { Text("Search User to Add") },
                 )
             },
             expanded = expanded,
@@ -180,15 +182,49 @@ fun SimpleSearchBar(
                     .heightIn(max = 300.dp)
             ) {
                 items(searchResults) { result ->
+                    var friendStatus by remember { mutableStateOf<Friend?>(null) }
+                    LaunchedEffect(result.uid) {
+                        friendStatus = friendViewModel.getFriendship(currentUserId, result.uid)
+                    }
+
                     ListItem(
                         headlineContent = { Text("${result.firstName} ${result.lastName}") },
                         supportingContent = { Text("ID: ${result.uid}") },
-                        modifier = Modifier
-                            .clickable {
-                                textFieldState.edit { replace(0, length, result.uid.toString()) }
-                                expanded = false
+                        trailingContent = {
+                            val label: String
+
+                            if (friendStatus == null || friendStatus!!.status == 0) {
+                                label = "Send Friend Request"
+                            } else if (friendStatus!!.status == 1 && friendStatus!!.senderId == currentUserId) {
+                                label = "Unsend Friend Request"
+                            } else if (friendStatus!!.status == 1 && friendStatus!!.senderId != currentUserId) {
+                                label = "Accept Friend Request"
+                            } else if (friendStatus!!.status == 2) {
+                                label = "Remove Friend"
+                            } else {
+                                label = "Send Friend Request"
                             }
-                            .fillMaxWidth()
+
+                            Button(onClick = {
+                                if (label == "Send Friend Request") {
+                                    friendViewModel.sendFriendRequest(currentUserId, result.uid)
+                                } else if (label == "Unsend Friend Request") {
+                                    friendViewModel.unsendFriendRequest(currentUserId, result.uid)
+                                } else if (label == "Accept Friend Request") {
+                                    friendViewModel.acceptFriendRequest(currentUserId, result.uid)
+                                } else if (label == "Remove Friend") {
+                                    friendViewModel.removeFriend(currentUserId, result.uid)
+                                }
+
+                                coroutineScope.launch {
+                                    delay(150)
+                                    friendStatus = friendViewModel.getFriendship(currentUserId, result.uid)
+                                }
+                            }) {
+                                Text(label)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
