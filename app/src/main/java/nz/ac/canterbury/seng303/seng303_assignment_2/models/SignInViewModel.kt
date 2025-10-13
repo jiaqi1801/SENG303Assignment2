@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng303.seng303_assignment_2.models
 
 import InputTextFieldStateHolder
 import android.app.Application
+import androidx.compose.material3.SnackbarHostState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -18,7 +19,8 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 class SignInViewModel(
     private val application: Application,
     private val userRepository: UserRepository,
-    private val navController: NavController
+    private val navController: NavController,
+    private val snackbarHostState: SnackbarHostState
 ) : ViewModel() {
 
     val userName = InputTextFieldStateHolder(false,
@@ -49,12 +51,17 @@ class SignInViewModel(
             )
             if (userCredentialsValid) {
                 val userDetails = userRepository.getUserByUserName(userName.textFieldValue)
-                UserSessionManager(application).createSession(userDetails.uid)
+                val session = UserSessionManager(application)
+                    session.clearSession()
+                    session.createSession(userDetails.uid)
                 resetViewModelState()
                 navController.navigate("UserProfile")
             } else {
-                userName.updateFieldState()
-                password.updateFieldState()
+                viewModelScope.launch {
+                    snackbarHostState.showSnackbar("The user/password combination could not be found.")
+                }
+                userName.resetAsInvalid()
+                password.resetAsInvalid()
             }
         }
     }
@@ -63,6 +70,7 @@ class SignInViewModel(
         val NAV_CONTROLLER = object : CreationExtras.Key<NavController> {}
         val APPLICATION_KEY = object : CreationExtras.Key<Application> {}
 
+        val SNACKBAR_HOST = object : CreationExtras.Key<SnackbarHostState> {}
 
         val Factory: ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -75,6 +83,7 @@ class SignInViewModel(
 
                 val userRepository = extras[USER_REPOSITORY] as UserRepository
                 val navController = extras[NAV_CONTROLLER] as NavController
+                val snackbarHostState = extras[SNACKBAR_HOST] as SnackbarHostState
 
                 val applicationTyped = application as Application
                 // Create a SavedStateHandle for this ViewModel from extras
@@ -82,7 +91,8 @@ class SignInViewModel(
                 return SignInViewModel(
                     applicationTyped,
                     userRepository,
-                    navController
+                    navController,
+                    snackbarHostState
                 ) as T
             }
         }

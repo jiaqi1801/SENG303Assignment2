@@ -36,9 +36,9 @@ data class User(
         }
         fun getSampleData(): List<User> {
             val defaultPasswords = listOf(
-                generateHash("default"),
-                generateHash("default"),
-                generateHash("default")
+                generateHash("Default1"),
+                generateHash("Default1"),
+                generateHash("Default1")
             ) // generate three password hashes with different salts (giving different values)
             return listOf(
                 User(

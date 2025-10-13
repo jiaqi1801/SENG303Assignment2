@@ -5,6 +5,7 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserCredentials
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.comparePassword
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.generateHash
 import kotlin.coroutines.CoroutineContext
@@ -19,7 +20,12 @@ class UserRepository(
     suspend fun validateHashedPassword(userName: String, plainTextPassword: String): Boolean {
         return withContext(coroutineContext) {
             val userCredentials = userDao.getUserStoredCredentials(userName)
-            comparePassword(plainTextPassword, userCredentials[0])
+            val extractedCredential = userCredentials.getOrElse(0, {it -> UserCredentials.getNullCredential()})
+            if (!extractedCredential.isNullCredential()) {
+                comparePassword(plainTextPassword, extractedCredential)
+            } else {
+                false
+            }
         }
     }
 

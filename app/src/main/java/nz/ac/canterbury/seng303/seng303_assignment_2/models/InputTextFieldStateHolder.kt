@@ -37,13 +37,19 @@ class InputTextFieldStateHolder(private val isSecret: Boolean,
                 textFieldValue.length >= 6
     }
 
+    fun resetAsInvalid() {
+        reset()
+        textFieldState = InputTextFieldState.INVALID
+    }
+
     private fun updateSecretState() {
 
         if (isValidPassword()) {
             helperText = ""
             textFieldState = InputTextFieldState.VALID
         } else {
-            helperText = "The password field must be at least 6 characters long and contain one of: lower, upper, numeric value"
+            helperText = "The password field must be at least 6 characters long and contain each of the following: " +
+                         "lower-case letter, upper-case letter and a numeric value"
             textFieldState = InputTextFieldState.INCOMPLETE
         }
     }

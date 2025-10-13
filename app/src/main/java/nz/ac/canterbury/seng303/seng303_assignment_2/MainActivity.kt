@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,12 +21,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
+import androidx.core.app.AppOpsManagerCompat
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -38,6 +45,7 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.SettingsViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignUpViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
@@ -61,6 +69,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var locationPermission: LocationPermission
     private lateinit var fusedLocationProvider: FusedLocationProviderClient
+
 
     data class NavItem(
         val label: String,
@@ -97,7 +106,10 @@ class MainActivity : ComponentActivity() {
         locationPermission = LocationPermission.create(this)
         fusedLocationProvider = LocationServices.getFusedLocationProviderClient(this)
         setContent {
-            Seng303assignment2Theme {
+            val settingsViewModel: SettingsViewModel = viewModel(
+                factory = SettingsViewModel.Factory
+            )
+            Seng303assignment2Theme(darkTheme = settingsViewModel.isDarkMode) {
                 val context = LocalContext.current
                 val navController = rememberNavController()
                 val appDatabase = AppDatabase.getInstance(applicationContext)
@@ -107,8 +119,7 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
                 val currentUserId = UserSessionManager(context).getUserId()
-
-
+                val snackbarHostState = remember { SnackbarHostState() }
 
 
                 val friendViewModel: FriendViewModel = viewModel(
@@ -142,6 +153,7 @@ class MainActivity : ComponentActivity() {
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    snackbarHost = {SnackbarHost(hostState = snackbarHostState) },
                     bottomBar = {
                         NavigationBar {
                             val navItems = listOf(
@@ -184,11 +196,15 @@ class MainActivity : ComponentActivity() {
                                 SignInPage(application,
                                             userRepository,
                                             navController,
+                                            snackbarHostState
+
+
                                 )
 
                             }
                             composable("Settings") {
-                                Settings()
+                                Settings(settingsViewModel.isDarkMode,
+                                    {it -> settingsViewModel.updateIsDarkMode(it)})
                             }
                             composable("GamePlay") {
                                 GamePlay(

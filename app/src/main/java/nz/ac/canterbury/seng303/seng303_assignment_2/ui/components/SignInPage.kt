@@ -13,6 +13,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +48,8 @@ enum class SignInPageTabs {
 
 fun SignInPage(application: Application,
                userRepository: UserRepository,
-               navController: NavController) {
+               navController: NavController,
+               snackbarHostState: SnackbarHostState) {
     var selectedTab by remember { mutableStateOf(SignInPageTabs.SIGNIN_PAGE) }
 
 
@@ -55,12 +57,15 @@ fun SignInPage(application: Application,
         set(SignInViewModel.USER_REPOSITORY, userRepository)
         set(SignInViewModel.NAV_CONTROLLER, navController)
         set(SignInViewModel.APPLICATION_KEY, application)
+        set(SignInViewModel.SNACKBAR_HOST, snackbarHostState)
+
     }
 
     val signUpExtras = MutableCreationExtras().apply {
         set(SignUpViewModel.USER_REPOSITORY, userRepository)
         set(SignUpViewModel.NAV_CONTROLLER, navController)
         set(SignUpViewModel.APPLICATION_KEY, application)
+        set(SignUpViewModel.SNACKBAR_HOST, snackbarHostState)
 
     }
 
