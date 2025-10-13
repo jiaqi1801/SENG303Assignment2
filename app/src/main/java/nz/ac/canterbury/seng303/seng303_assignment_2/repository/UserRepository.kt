@@ -29,7 +29,7 @@ class UserRepository(
         }
     }
 
-    suspend fun registerUser(username: String, password: String, firstName: String, lastName: String) {
+    suspend fun registerUser(username: String, password: String, firstName: String, lastName: String) : User {
         val usernameExisted = userDao.isUsernameTaken(username)
         if (usernameExisted > 0) {
             throw Exception("Username already exists")
@@ -44,6 +44,7 @@ class UserRepository(
             salt = hashed.salt
         )
         userDao.addUser(newUser)
+        return newUser
     }
 
     suspend fun updateDistance(userId: Int, distance: Float) {

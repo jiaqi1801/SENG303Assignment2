@@ -48,6 +48,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInComponent
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.scheduleDailyReset
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
@@ -102,6 +103,7 @@ class MainActivity : ComponentActivity() {
                 loadSampleData(userRepository, appDatabase)
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
+                val currentUserId = UserSessionManager(context).getUserId()
 
                 val extras = MutableCreationExtras().apply {
                     set(SignInViewModel.USER_REPOSITORY, userRepository)
@@ -181,7 +183,7 @@ class MainActivity : ComponentActivity() {
                                 FriendListScreen(navController, 1, friendViewModel)
                             }
                             composable("Leaderboard") {
-                                SocialLeaderboardScreen(navController, socialLeaderboardViewModel)
+                                SocialLeaderboardScreen(navController, socialLeaderboardViewModel, currentUserId)
                             }
                             composable("UserProfile") {
                                 UserProfile(navController, userProfileViewModel)

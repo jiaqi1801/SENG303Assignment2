@@ -40,7 +40,7 @@ class SocialLeaderboardViewModel(
         }
     }
 
-    fun checkLeaderboard(currentUserId: Int) {
+    fun checkLeaderboard(currentUserId: Int?) {
         viewModelScope.launch {
             val leaderboard = _leaderboardList.value
 

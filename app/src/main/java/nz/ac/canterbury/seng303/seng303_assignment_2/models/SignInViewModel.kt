@@ -79,7 +79,8 @@ class SignInViewModel(
     fun registerUser(username: String, password: String, firstName: String, lastName: String) {
         viewModelScope.launch {
             try {
-                userRepository.registerUser(username, password, firstName, lastName)
+                val user = userRepository.registerUser(username, password, firstName, lastName)
+                UserSessionManager(context).createSession(user.uid)
                 usernameError = null
                 navController.navigate("UserProfile")
             } catch (e: Exception) {
@@ -118,7 +119,7 @@ class SignInViewModel(
         if (!valid) return
 
         registerUser(userName, password, firstName, lastName)
-        Toast.makeText(context, "added user", Toast.LENGTH_SHORT).show()
+
     }
 
     fun submitForm() {
