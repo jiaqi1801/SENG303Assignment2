@@ -94,10 +94,8 @@ class UserRepository(
         userDao.updatePoints(userId, points)
     }
 
-    suspend fun getPreferences(userId: Int): UserPreferences {
-        return userDao.getPreferencesByUser(userId).getOrElse(
-            0, { UserPreferences.defaultPreferences() }
-        )
+    suspend fun getPreferences(userId: Int): UserPreferences? {
+        return userDao.getPreferencesByUser(userId)
     }
 
     suspend fun updatePreferences(userId: Int, preferences: UserPreferences) {

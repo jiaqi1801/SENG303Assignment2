@@ -29,44 +29,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
-import androidx.core.app.AppOpsManagerCompat
-import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignInViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignUpViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
-import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInPage
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.FriendListScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.Settings
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.SocialLeaderboardScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
+import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInPage
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.scheduleDailyReset
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
-
-import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var locationPermission: LocationPermission
     private lateinit var fusedLocationProvider: FusedLocationProviderClient
-
 
     data class NavItem(
         val label: String,
@@ -74,16 +67,10 @@ class MainActivity : ComponentActivity() {
         val route: String
     )
 
-   fun loadSampleData(userRepository: UserRepository, appDatabase: AppDatabase) {
-        lifecycle.coroutineScope.launch {
-            withContext(Dispatchers.IO) {
-                userRepository.loadSampleData()
-            }
-            val friendDao = appDatabase.friendDao()
-//            friendDao.deleteAll() // uncomment these 2 lines to refresh database. Leave commented otherwise
-//            friendDao.insertAll(*nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend.getSampleData().toTypedArray())
+    suspend fun loadSampleData(userRepository: UserRepository) {
+        withContext(Dispatchers.IO) {
+            userRepository.loadSampleData()
         }
-
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -118,12 +105,12 @@ class MainActivity : ComponentActivity() {
             Seng303assignment2Theme(settingsViewModel.isDarkMode) {
                 val context = LocalContext.current
                 val navController = rememberNavController()
-                loadSampleData(userRepository, appDatabase)
-                val navBackStackEntry = navController.currentBackStackEntryAsState()
-                val currentDestination = navBackStackEntry.value?.destination?.route
-                val currentUserId by remember {mutableIntStateOf(UserSessionManager(context).getUserId() ?: -1)}
+                val currentUserId by remember {
+                    mutableIntStateOf(
+                        UserSessionManager(context).getUserId() ?: -1
+                    )
+                }
                 val snackbarHostState = remember { SnackbarHostState() }
-
 
 
                 val friendViewModel: FriendViewModel = viewModel(
@@ -155,16 +142,14 @@ class MainActivity : ComponentActivity() {
                     }
                 )
 
-
-
                 LaunchedEffect(Unit) {
-                    loadSampleData(userRepository, appDatabase)
+                    loadSampleData(userRepository)
                     settingsViewModel.getPreferences(currentUserId)
                 }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
-                    snackbarHost = {SnackbarHost(hostState = snackbarHostState) },
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                     bottomBar = {
                         NavigationBar {
                             val navItems = listOf(
@@ -206,18 +191,18 @@ class MainActivity : ComponentActivity() {
                             }
                             composable("UserProfile") {
                                 userProfileViewModel.loadUserProfile(currentUserId)
-                                UserProfile(navController,
-                                            userProfileViewModel)
+                                UserProfile(
+                                    navController,
+                                    userProfileViewModel
+                                )
                             }
                             composable("SignIn") {
-                                SignInPage(application,
-                                            userRepository,
-                                            navController,
-                                            snackbarHostState,
-
-
-                                )
-
+                                SignInPage(
+                                    application,
+                                    userRepository,
+                                    navController,
+                                    snackbarHostState
+                                    )
                             }
                             composable("Settings") {
                                 Settings(settingsViewModel, navController, currentUserId)

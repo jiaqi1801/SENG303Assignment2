@@ -9,4 +9,11 @@
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
 
+<!--    Pacman names    -->
+    <string name="original_pacman">Original Pacman</string>
+    <string name="pacman_ghost">Pacman Ghost</string>
+    <string name="girl_pacman">Girl Pacman</string>
+    <string name="alien_pacman">Alien Pacman</string>
+
+
 </resources>

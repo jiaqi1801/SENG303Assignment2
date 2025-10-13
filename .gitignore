@@ -3,6 +3,7 @@
 .gradle
 .env
 /local.properties
+/app/schemas
 # Android Studio
 .idea/*
 !.idea/inspectionProfiles

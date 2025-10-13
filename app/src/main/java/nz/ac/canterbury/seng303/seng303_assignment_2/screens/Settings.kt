@@ -18,13 +18,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,9 +40,11 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.Pacman
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewModel
 
 @Composable
-fun Settings(settingsViewModel: SettingsViewModel,
-             navController: NavController,
-             userId: Int) {
+fun Settings(
+    settingsViewModel: SettingsViewModel,
+    navController: NavController,
+    userId: Int
+) {
 
     val ctx = LocalContext.current
     settingsViewModel.getPreferences(userId)
@@ -54,10 +54,16 @@ fun Settings(settingsViewModel: SettingsViewModel,
     Column(
         modifier = Modifier.fillMaxSize(),
     ) {
-        Text(
-            text = "Settings Page",
-            style = MaterialTheme.typography.headlineMedium
-        )
+
+        Row(
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp)
+        ) {
+            Text(
+                text = "Settings Page",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
+
 
         Switch(
             settingsViewModel.isDarkMode,
@@ -72,7 +78,7 @@ fun Settings(settingsViewModel: SettingsViewModel,
         ) {
             items(
                 Pacman.getAllOptions(),
-                key = { pacmanOption -> pacmanOption.name }) { pacmanOption: Pacman ->
+                key = { pacmanOption -> pacmanOption.nameResource }) { pacmanOption: Pacman ->
                 Column(
                     modifier = Modifier
                         .padding(8.dp)
@@ -87,11 +93,11 @@ fun Settings(settingsViewModel: SettingsViewModel,
                         Box() {
                             Image(
                                 painter = painterResource(pacmanOption.imageResource),
-                                contentDescription = pacmanOption.name,
+                                contentDescription = ctx.getString(pacmanOption.nameResource),
                                 modifier = Modifier.size(120.dp),
                                 contentScale = ContentScale.Crop
                             )
-                            if (pacmanOption.name == selectedPacman.name) {
+                            if (pacmanOption.nameResource == selectedPacman.nameResource) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     tint = Color.White,
@@ -115,7 +121,7 @@ fun Settings(settingsViewModel: SettingsViewModel,
                             .padding(8.dp)
                     ) {
                         Text(
-                            text = pacmanOption.name,
+                            text = ctx.getString(pacmanOption.nameResource),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -156,36 +162,39 @@ fun Settings(settingsViewModel: SettingsViewModel,
                     }
                 }
 
-                HorizontalDivider()
 
-                Row() {
-                    Button(
-                        onClick = {
-                            settingsViewModel.savePreferences(userId)
-                            Toast.makeText(
-                                ctx,
-                                "Successfully saved your settings!",
-                                Toast.LENGTH_SHORT
-                            )
-                                .show()
-                            navController.navigate("UserProfile")
+            }
+        }
 
-                        },
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-                        Text(ctx.getString(R.string.save))
-                    }
-                    Button(
-                        onClick = {
-                            navController.navigate("UserProfile")
-                        },
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-                        Text(ctx.getString(R.string.cancel))
-                    }
-                }
+        HorizontalDivider()
+
+        Row(
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) {
+            Button(
+                onClick = {
+                    settingsViewModel.savePreferences(userId)
+                    Toast.makeText(
+                        ctx,
+                        "Successfully saved your settings!",
+                        Toast.LENGTH_SHORT
+                    )
+                        .show()
+                    navController.navigate("UserProfile")
+
+                },
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(ctx.getString(R.string.save))
+            }
+            Button(
+                onClick = {
+                    navController.navigate("UserProfile")
+                },
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(ctx.getString(R.string.cancel))
             }
         }
     }
 }
-

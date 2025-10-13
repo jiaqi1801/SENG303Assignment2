@@ -68,5 +68,5 @@ interface UserDao {
     suspend fun updateUser(user: User)
 
     @Query("SELECT preferences FROM user WHERE uid = :userId")
-    suspend fun getPreferencesByUser(userId: Int): List<UserPreferences>
+    suspend fun getPreferencesByUser(userId: Int): UserPreferences?
 }

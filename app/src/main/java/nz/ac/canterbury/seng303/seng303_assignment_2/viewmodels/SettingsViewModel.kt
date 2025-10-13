@@ -46,9 +46,11 @@ class SettingsViewModel(
 
     fun getPreferences(userId: Int) {
         viewModelScope.launch {
-            val userPreferences: UserPreferences = userRepository.getPreferences(userId)
-            _selectedPacman.update { userPreferences.pacman }
-            _selectedColour.update { userPreferences.foodColour }
+            val userPreferences: UserPreferences? = userRepository.getPreferences(userId)
+            if (userPreferences != null) {
+                _selectedPacman.update { userPreferences.pacman }
+                _selectedColour.update { userPreferences.foodColour }
+            }
         }
     }
 
@@ -58,8 +60,6 @@ class SettingsViewModel(
             userRepository.updatePreferences(userId, userPreferences)
         }
     }
-
-
 
     companion object {
         val USER_REPOSITORY = object : CreationExtras.Key<UserRepository> {}
