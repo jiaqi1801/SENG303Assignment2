@@ -40,7 +40,9 @@ fun SignInComponent(signIn: () -> Unit,
                 Button(
                     onClick = { signIn() },
                     content = {Text("Login")},
-                    enabled = (userName.isReadyToSubmit() && password.isReadyToSubmit())
+                    enabled = (userName.isReadyToSubmit() &&
+                                password.isReadyToSubmit()
+                            )
                 )
         }
 }
@@ -51,10 +53,20 @@ fun SignInComponent(signIn: () -> Unit,
 @Preview(showBackground = true, widthDp = 400, heightDp = 800)
 @Composable
 fun SignInComponentPreview() {
-    val testUsername = InputTextFieldStateHolder(false, "abc123", "Username")
-    val testPassword = InputTextFieldStateHolder(true, "****", "Password")
+    val testUsername = InputTextFieldStateHolder(false,
+        "abc123",
+        "Username"
+    )
 
-    SignInComponent({ Log.i("USER_LOGIN","Submit")}, testUsername, testPassword)
+    val testPassword = InputTextFieldStateHolder(true,
+        "****",
+        "Password"
+    )
+
+    SignInComponent({ Log.i("USER_LOGIN","Submit")},
+        testUsername,
+        testPassword
+    )
 
 }
 

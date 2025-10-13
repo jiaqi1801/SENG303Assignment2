@@ -19,7 +19,9 @@ class SignInViewModel(private val userRepository: UserRepository,
     val userName = InputTextFieldStateHolder(false,
                                             "abc123",
                                             "Username")
-    val password = InputTextFieldStateHolder(true, "****", "Password")
+
+    val password = InputTextFieldStateHolder(true, "******", "Password")
+
 
     private fun resetViewModelState() {
         userName.reset()
@@ -27,10 +29,11 @@ class SignInViewModel(private val userRepository: UserRepository,
     }
 
 
-    fun login() {
+    fun signIn() {
         viewModelScope.launch(Dispatchers.Main) {
             val resultOfValidation = userRepository.validateHashedPassword(
-                userName.textFieldValue, password.textFieldValue
+                userName.textFieldValue,
+                password.textFieldValue
             )
             if (resultOfValidation) {
                 // Login()
@@ -39,6 +42,12 @@ class SignInViewModel(private val userRepository: UserRepository,
             } else {
                 resetViewModelState()
             }
+        }
+    }
+
+    fun signUp() {
+        viewModelScope.launch(Dispatchers.Main) {
+            // TODO
         }
     }
     companion object {

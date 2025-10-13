@@ -22,7 +22,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignUpViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
+import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInPage
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
@@ -56,14 +58,24 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
 
-                val extras = MutableCreationExtras().apply {
+                val signInExtras = MutableCreationExtras().apply {
                     set(SignInViewModel.USER_REPOSITORY, userRepository)
                     set(SignInViewModel.NAV_CONTROLLER, navController)
                 }
 
+                val signUpExtras = MutableCreationExtras().apply {
+                    set(SignUpViewModel.USER_REPOSITORY, userRepository)
+                    set(SignUpViewModel.NAV_CONTROLLER, navController)
+                }
+
                 val signInViewModel: SignInViewModel = viewModel(
                     factory = SignInViewModel.Factory,
-                    extras = extras
+                    extras = signInExtras
+                )
+
+                val signUpViewModel: SignUpViewModel = viewModel(
+                    factory = SignUpViewModel.Factory,
+                    extras = signUpExtras
                 )
 
                 val friendViewModel: FriendViewModel = viewModel(
@@ -81,10 +93,15 @@ class MainActivity : ComponentActivity() {
                                 SocialLeaderboardScreen(navController)
                             }
                             composable("SignIn") {
-                                SignInComponent(
-                                    signIn = {signInViewModel.login()},
-                                    userName = signInViewModel.userName,
-                                    password = signInViewModel.password
+                                SignInPage(
+                                    signIn = {signInViewModel.signIn()},
+                                    signUp = {signUpViewModel.signUp()},
+                                    signInUserName = signInViewModel.userName,
+                                    signInPassword = signInViewModel.password,
+                                    signUpUserName = signUpViewModel.userName,
+                                    signUpPassword = signUpViewModel.password,
+                                    firstName = signUpViewModel.firstName,
+                                    lastName =  signUpViewModel.lastName
                                 )
                             }
                             composable("FriendList") {

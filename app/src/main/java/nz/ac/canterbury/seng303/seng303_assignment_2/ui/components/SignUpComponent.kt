@@ -14,10 +14,11 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
 
 @Composable
 fun SignUp(signUp: () -> Unit,
-                  userName: InputTextFieldStateHolder,
-                  password: InputTextFieldStateHolder,
-                  firstName: InputTextFieldStateHolder,
-                  lastName: InputTextFieldStateHolder) {
+           userName: InputTextFieldStateHolder,
+           password: InputTextFieldStateHolder,
+           firstName: InputTextFieldStateHolder,
+           lastName: InputTextFieldStateHolder
+) {
     return Column() {
         TextField(userName.textFieldValue,
             onValueChange = {it -> userName.updateTextField(it) },
@@ -55,11 +56,12 @@ fun SignUp(signUp: () -> Unit,
 
         Button(
             onClick = { signUp() },
-            content = {Text("Login")},
+            content = {Text("Signup")},
             enabled = (userName.isReadyToSubmit() &&
                         password.isReadyToSubmit() &&
                         firstName.isReadyToSubmit() &&
-                        lastName.isReadyToSubmit())
+                        lastName.isReadyToSubmit()
+                    )
         )
     }
 }

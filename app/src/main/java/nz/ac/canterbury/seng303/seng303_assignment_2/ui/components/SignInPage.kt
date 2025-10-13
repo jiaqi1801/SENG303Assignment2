@@ -34,8 +34,10 @@ enum class SignInPageTabs {
 
 fun SignInPage(signIn: () -> Unit,
                signUp: () -> Unit,
-               userName: InputTextFieldStateHolder,
-               password: InputTextFieldStateHolder,
+               signInUserName: InputTextFieldStateHolder,
+               signInPassword: InputTextFieldStateHolder,
+               signUpUserName: InputTextFieldStateHolder,
+               signUpPassword: InputTextFieldStateHolder,
                firstName: InputTextFieldStateHolder,
                lastName: InputTextFieldStateHolder) {
     var selectedTab by remember { mutableStateOf(SignInPageTabs.SIGNIN_PAGE) }
@@ -61,10 +63,10 @@ fun SignInPage(signIn: () -> Unit,
 
         when (selectedTab) {
             SignInPageTabs.SIGNIN_PAGE ->
-                SignInComponent(signIn, userName, password)
+                SignInComponent(signIn, signInUserName, signInPassword)
 
             SignInPageTabs.SIGNUP_PAGE ->
-                SignUp(signUp, userName, password, firstName, lastName)
+                SignUp(signUp, signUpUserName, signUpPassword, firstName, lastName)
         }
     }
 
@@ -74,15 +76,19 @@ fun SignInPage(signIn: () -> Unit,
 @Preview(showBackground = true, widthDp = 400, heightDp = 800)
 @Composable
 fun SignInComponentPreview() {
-    val testUsername = InputTextFieldStateHolder(false, "abc123", "Username")
-    val testPassword = InputTextFieldStateHolder(true, "****", "Password")
+    val testSignInUsername = InputTextFieldStateHolder(false, "abc123", "Username")
+    val testSignInPassword = InputTextFieldStateHolder(true, "****", "Password")
+    val testSignUpUsername = InputTextFieldStateHolder(false, "abc123", "Username")
+    val testSignUpPassword = InputTextFieldStateHolder(true, "****", "Password")
     val testFirstname = InputTextFieldStateHolder(false, "Joe", "First name")
     val testLastname = InputTextFieldStateHolder(false, "Blogs", "Lastname")
 
     SignInPage({Log.i("TODO", "TODO")},
-        {Log.i("SIGNN_UP", "TEST_SUCCESS")},
-                    testUsername,
-                    testPassword,
+        {Log.i("SIGN_UP", "TEST_SUCCESS")},
+                    testSignInUsername,
+                    testSignInPassword,
+                    testSignUpUsername,
+                    testSignUpPassword,
                     testFirstname,
                     testLastname
     )
