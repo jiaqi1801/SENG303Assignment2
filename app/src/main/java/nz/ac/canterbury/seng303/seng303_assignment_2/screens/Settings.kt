@@ -189,7 +189,10 @@ fun Settings(settingsViewModel: SettingsViewModel, navController: NavController,
         }
 
         Button(
-            onClick = { UserSessionManager(ctx).clearSession() },
+            onClick = {
+                UserSessionManager(ctx).clearSession()
+                navController.navigate("SignUp")
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(ctx.getString(R.string.sign_out))
