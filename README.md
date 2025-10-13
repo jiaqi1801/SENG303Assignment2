@@ -1,0 +1,9 @@
+## Running the app
+
+1. Clone this repo
+2. Create a .env file in the root of the project
+3. Add the Mapbox key to the .env
+```
+MAPBOX=tokenhere
+```
+4. The token is saved under CI/CD -> Variables on this project
