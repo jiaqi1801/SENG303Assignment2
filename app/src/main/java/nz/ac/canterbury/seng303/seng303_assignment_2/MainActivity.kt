@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
-import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -35,7 +34,6 @@ import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
@@ -52,9 +50,9 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.scheduleDailyReset
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -67,14 +65,9 @@ class MainActivity : ComponentActivity() {
         val route: String
     )
 
-    fun loadSampleData(userRepository: UserRepository, appDatabase: AppDatabase) {
-        lifecycle.coroutineScope.launch {
-            withContext(Dispatchers.IO) {
-                userRepository.loadSampleData()
-            }
-            val friendDao = appDatabase.friendDao()
-//            friendDao.deleteAll() // uncomment these 2 lines to refresh database. Leave commented otherwise
-//            friendDao.insertAll(*nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend.getSampleData().toTypedArray())
+    suspend fun loadSampleData(userRepository: UserRepository) {
+        withContext(Dispatchers.IO) {
+            userRepository.loadSampleData()
         }
 
     }
@@ -154,6 +147,7 @@ class MainActivity : ComponentActivity() {
                 )
 
                 LaunchedEffect(Unit) {
+                    loadSampleData(userRepository)
                     settingsViewModel.getPreferences(1)
                 }
 
@@ -195,7 +189,11 @@ class MainActivity : ComponentActivity() {
                                 FriendListScreen(navController, 1, friendViewModel)
                             }
                             composable("Leaderboard") {
-                                SocialLeaderboardScreen(navController, socialLeaderboardViewModel, currentUserId)
+                                SocialLeaderboardScreen(
+                                    navController,
+                                    socialLeaderboardViewModel,
+                                    currentUserId
+                                )
                             }
                             composable("UserProfile") {
                                 UserProfile(navController, userProfileViewModel)

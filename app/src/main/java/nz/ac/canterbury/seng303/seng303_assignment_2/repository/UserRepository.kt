@@ -1,7 +1,5 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.repository
 
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
@@ -42,7 +40,10 @@ class UserRepository(
             firstName = firstName,
             lastName = lastName,
             hashedPassword = hashed.hashedPassword,
-            salt = hashed.salt
+            salt = hashed.salt,
+            description = "",
+            distance = 0F,
+            points = 0
         )
         userDao.addUser(newUser)
         return newUser
