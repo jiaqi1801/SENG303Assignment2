@@ -7,6 +7,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
 import kotlin.math.sign
@@ -31,7 +33,8 @@ fun SignInComponent(signIn: () -> Unit,
                     label = {Text(password.labelText)},
                     isError = password.textFieldState == InputTextFieldState.INVALID,
                     supportingText = {Text(password.helperText)},
-                    placeholder = {Text(password.placeHolderText)}
+                    placeholder = {Text(password.placeHolderText)},
+                    visualTransformation = PasswordVisualTransformation()
                 )
 
                 Button(
