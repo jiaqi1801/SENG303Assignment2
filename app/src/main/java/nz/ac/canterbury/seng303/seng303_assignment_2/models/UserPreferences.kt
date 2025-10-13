@@ -8,7 +8,7 @@ data class UserPreferences(
 ) {
     companion object {
         fun defaultPreferences(): UserPreferences {
-            return UserPreferences(Color(0xFFFF73D6), Pacman.defaultPacman())
+            return UserPreferences(FoodColours.PINK, Pacman.defaultPacman())
         }
 
     }

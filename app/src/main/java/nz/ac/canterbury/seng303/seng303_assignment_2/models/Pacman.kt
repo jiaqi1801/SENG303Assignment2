@@ -4,23 +4,52 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.R
 
 data class Pacman(
     val name: String,
-    val fileName: String,
-    val imageResource: Int
+    val filePath: String,
+    val imageResource: Int,
+    val modelScale: List<Float>
 ) {
     companion object {
 
         fun getAllOptions(): List<Pacman> {
             return listOf(
-                defaultPacman(), pacmanGhost()
+                defaultPacman(), pacmanGhost(), girlPacman(), alienPacman()
             )
         }
 
         fun defaultPacman(): Pacman {
-            return Pacman("Original Pacman", "pacman_that_nobody_asked_for.glb", R.drawable.pacman_img)
+            return Pacman(
+                "Original Pacman",
+                "asset://pacman/pacman_that_nobody_asked_for.glb",
+                R.drawable.pacman_img,
+                listOf(0.4f, 0.4f, 0.4f)
+            )
         }
 
         fun pacmanGhost(): Pacman {
-            return Pacman("Pacman Ghost", "pacman_ghost.glb", R.drawable.pacmanghost_img)
+            return Pacman(
+                "Pacman Ghost",
+                "asset://pacman/blinky_from_pacman.glb",
+                R.drawable.blinky_img,
+                listOf(2f, 2f, 2f)
+            )
+        }
+
+        fun girlPacman(): Pacman {
+            return Pacman(
+                "Girl Pacman",
+                "asset://pacman/girl_pacman.glb",
+                R.drawable.girlpacman_img,
+                listOf(24f, 24f, 24f)
+            )
+        }
+
+        fun alienPacman(): Pacman {
+            return Pacman(
+                "Alien Pacman",
+                "asset://pacman/alien_pacman.glb",
+                R.drawable.alien_img,
+                listOf(24f, 24f, 24f)
+            )
         }
     }
 }

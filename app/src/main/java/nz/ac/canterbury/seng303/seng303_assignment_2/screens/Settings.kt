@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.FoodColours
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Pacman
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewModel
 
@@ -46,6 +49,7 @@ fun Settings(settingsViewModel: SettingsViewModel, navController: NavController,
     val ctx = LocalContext.current
     settingsViewModel.getPreferences(userId)
     val selectedPacman by settingsViewModel.selectedPacman.collectAsStateWithLifecycle()
+    val selectedColor by settingsViewModel.selectedColour.collectAsStateWithLifecycle()
 
 
     Column(
@@ -54,7 +58,7 @@ fun Settings(settingsViewModel: SettingsViewModel, navController: NavController,
         Row(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
-                .padding(8.dp)
+                .padding(24.dp)
         ) {
             Text(
                 text = "Settings Page",
@@ -63,8 +67,11 @@ fun Settings(settingsViewModel: SettingsViewModel, navController: NavController,
         }
 
         HorizontalDivider()
+
         LazyRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp, bottom = 16.dp)
         ) {
             items(
                 Pacman.getAllOptions(),
@@ -120,23 +127,62 @@ fun Settings(settingsViewModel: SettingsViewModel, navController: NavController,
         }
         HorizontalDivider()
 
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp, bottom = 16.dp)
+        ) {
+            items(FoodColours.getColourOptions(), key = { colour -> colour.toString() }) {
+                Box(
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .background(it)
+                        .border(1.dp, Color.LightGray)
+                        .size(50.dp)
+                        .clickable {
+                            settingsViewModel.selectColour(it)
+                        }
+                ) {
+                    if (selectedColor == it) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            tint = Color.White,
+                            contentDescription = "Selected",
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .size(35.dp)
+                                .background(
+                                    Color.Black.copy(alpha = 0.6f),
+                                    shape = CircleShape
+                                )
+                        )
+                    }
+                }
+            }
+        }
+
+        HorizontalDivider()
+
         Row(
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
-            TextButton(
+            Button(
                 onClick = {
                     settingsViewModel.savePreferences(userId)
-                    Toast.makeText(ctx, "Successfully saved your settings!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, "Successfully saved your settings!", Toast.LENGTH_SHORT)
+                        .show()
                     navController.navigate("UserProfile")
 
-                }
+                },
+                modifier = Modifier.padding(16.dp)
             ) {
                 Text(ctx.getString(R.string.save))
             }
-            TextButton(
+            Button(
                 onClick = {
                     navController.navigate("UserProfile")
-                }
+                },
+                modifier = Modifier.padding(16.dp)
             ) {
                 Text(ctx.getString(R.string.cancel))
             }

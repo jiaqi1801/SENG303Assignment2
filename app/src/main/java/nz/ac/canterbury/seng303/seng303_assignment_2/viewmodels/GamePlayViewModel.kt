@@ -18,7 +18,6 @@ class GamePlayViewModel(
 
     private val _distance = MutableStateFlow(0F)
     val distance: StateFlow<Float> = _distance
-
     private val _points = MutableStateFlow(0)
     val points: StateFlow<Int> = _points
 

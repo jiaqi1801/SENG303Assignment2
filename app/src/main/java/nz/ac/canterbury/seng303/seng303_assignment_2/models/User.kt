@@ -17,9 +17,9 @@ data class User(
     @ColumnInfo(name = "last_name") val lastName: String,
     @ColumnInfo(name = "hashed_password") val hashedPassword: String,
     @ColumnInfo(name = "salt") val salt: String,
-    @ColumnInfo(name = "description") val description: String = "",
-    @ColumnInfo(name = "distance") val distance: Float = 0f,
-    @ColumnInfo(name = "points") val points: Int = 0,
+    @ColumnInfo(name = "description") val description: String,
+    @ColumnInfo(name = "distance") val distance: Float,
+    @ColumnInfo(name = "points") val points: Int,
     @ColumnInfo(name = "preferences") val preferences: UserPreferences = UserPreferences.defaultPreferences()
 ) {
     companion object {
