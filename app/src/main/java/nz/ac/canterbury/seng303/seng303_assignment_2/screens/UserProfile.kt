@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -24,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -35,19 +33,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-
-import kotlinx.coroutines.delay
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UserProfile(navController: NavController, viewModel: UserProfileViewModel) {
+fun UserProfile(navController: NavController, viewModel: UserProfileViewModel, userId: Int) {
+    viewModel.loadUserProfile(userId)
     val uiState by viewModel.uiState.collectAsState()
-
-    LaunchedEffect(Unit) {
-        delay(1)
-        viewModel.loadUserProfile(1)
-    }
 
     Scaffold(
         topBar = {
@@ -89,7 +81,7 @@ fun UserProfile(navController: NavController, viewModel: UserProfileViewModel) {
                         name = "${user.firstName} ${user.lastName}",
                         username = user.userName,
                         description = user.description,
-                        totalSteps = uiState.totalSteps,
+                        distance = user.distance,
                         leaderboardRank = uiState.leaderboardRank
                     )
 
@@ -108,7 +100,7 @@ fun UserCard(
     name: String,
     username: String,
     description: String,
-    totalSteps: Int,
+    distance: Float,
     leaderboardRank: Int
 ) {
     Card(
@@ -166,7 +158,7 @@ fun UserCard(
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Total Steps Walked: $totalSteps",
+                    text = "Total Distance Walked: $distance",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(

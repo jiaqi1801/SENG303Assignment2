@@ -193,7 +193,8 @@ class MainActivity : ComponentActivity() {
                                 userProfileViewModel.loadUserProfile(currentUserId)
                                 UserProfile(
                                     navController,
-                                    userProfileViewModel
+                                    userProfileViewModel,
+                                    currentUserId
                                 )
                             }
                             composable("SignIn") {

@@ -14,7 +14,6 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 
 data class UserProfileState(
     val user: User? = null,
-    val totalSteps: Int = 0,
     val leaderboardRank: Int = 0,
     val description: String = ""
 )

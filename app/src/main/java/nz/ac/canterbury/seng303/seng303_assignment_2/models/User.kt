@@ -31,9 +31,6 @@ data class User(
                         "", "", "", "", -1.0f, -1, UserPreferences.defaultPreferences())
         }
 
-        fun isNullUser(user: User): Boolean {
-            return user == getNullUser()
-        }
         fun getSampleData(): List<User> {
             val defaultPasswords = listOf(
                 generateHash("Default1"),
