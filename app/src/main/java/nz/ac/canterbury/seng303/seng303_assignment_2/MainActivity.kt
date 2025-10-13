@@ -43,11 +43,13 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.FriendListScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.GamePlay
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.Settings
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.SignUpScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.SocialLeaderboardScreen
 import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInComponent
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.theme.Seng303assignment2Theme
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.scheduleDailyReset
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
@@ -102,10 +104,12 @@ class MainActivity : ComponentActivity() {
                 val userRepository = UserRepository(Dispatchers.IO, userDao)
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
+                val currentUserId = UserSessionManager(context).getUserId()
 
                 val extras = MutableCreationExtras().apply {
                     set(SignInViewModel.USER_REPOSITORY, userRepository)
                     set(SignInViewModel.NAV_CONTROLLER, navController)
+                    set(SignInViewModel.CONTEXT, context)
                 }
 
                 val signInViewModel: SignInViewModel = viewModel(
@@ -183,12 +187,15 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
-                        NavHost(navController = navController, startDestination = "UserProfile") {
+                        NavHost(navController = navController, startDestination = "SignUp") {
+                            composable("SignUp") {
+                                SignUpScreen(signInViewModel)
+                            }
                             composable("FriendList") {
                                 FriendListScreen(navController, 1, friendViewModel)
                             }
                             composable("Leaderboard") {
-                                SocialLeaderboardScreen(navController, socialLeaderboardViewModel)
+                                SocialLeaderboardScreen(navController, socialLeaderboardViewModel, currentUserId)
                             }
                             composable("UserProfile") {
                                 UserProfile(navController, userProfileViewModel)

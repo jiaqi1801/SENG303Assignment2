@@ -2,12 +2,16 @@ package nz.ac.canterbury.seng303.seng303_assignment_2.models
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.generateHash
 
-@Entity
+@Entity(
+    tableName = "user",
+    indices = [Index(value = ["username"], unique = true)]
+)
 data class User(
-    @PrimaryKey val uid: Int,
+    @PrimaryKey(autoGenerate = true) val uid: Int = 0,
     @ColumnInfo(name = "username") val userName: String,
     @ColumnInfo(name = "first_name") val firstName: String,
     @ColumnInfo(name = "last_name") val lastName: String,

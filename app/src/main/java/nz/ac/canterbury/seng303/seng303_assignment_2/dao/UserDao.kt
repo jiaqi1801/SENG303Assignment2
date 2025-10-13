@@ -22,6 +22,11 @@ interface UserDao {
     @Query("SELECT * FROM user WHERE uid = :userId")
     suspend fun searchByUserId(userId: Int): List<User>
 
+    @Query("SELECT COUNT(*) FROM user WHERE username = :username")
+    suspend fun isUsernameTaken(username: String): Int
+
+    @Insert
+    suspend fun addUser(user: User)
     @Insert
     fun insertAll(vararg users: User)
 

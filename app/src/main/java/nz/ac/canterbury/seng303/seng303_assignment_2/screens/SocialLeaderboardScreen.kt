@@ -28,14 +28,14 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboar
 @Composable
 fun SocialLeaderboardScreen(
     navController: NavController,
-    socialLeaderboardViewModel: SocialLeaderboardViewModel
+    socialLeaderboardViewModel: SocialLeaderboardViewModel,
+    currentUserId: Int?
 ) {
     val context = LocalContext.current
     val db = AppDatabase.Companion.getInstance(context)
     val userDao = db.userDao()
     val users by userDao.getLeaderboard().collectAsState(initial = emptyList())
     val usersOnLeaderboardList by socialLeaderboardViewModel.leaderboardList.collectAsState(initial = emptyList()) // check on this, change to users if not working
-    val currentUserId = 3
     val timeleft by socialLeaderboardViewModel.timeLeft.collectAsState()
 
     LaunchedEffect(Unit) {

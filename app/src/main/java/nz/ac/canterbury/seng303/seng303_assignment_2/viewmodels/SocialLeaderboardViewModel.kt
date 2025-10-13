@@ -26,14 +26,13 @@ class SocialLeaderboardViewModel(
     private val _timeLeft = MutableStateFlow("")
     val timeLeft: StateFlow<String> = _timeLeft
     private val notificationHelper = NotificationHelper(context)
-
     private val _leaderboardList = MutableStateFlow<List<User>>(emptyList())
     val leaderboardList: StateFlow<List<User>> = _leaderboardList
 
     val currentUser: User?
         get() = _leaderboardList.value.find { it.uid == currentUserId }
 
-    // call this function when add new friends or update distance
+    // call this function when add new friends or update distance, and also when leaderboard resets
     fun updateLeaderboard() {
         viewModelScope.launch {
             val leaderboard = friendDao.getFriendsByUserId(currentUserId).sortedByDescending { it.distance }
@@ -41,7 +40,7 @@ class SocialLeaderboardViewModel(
         }
     }
 
-    fun checkLeaderboard(currentUserId: Int) {
+    fun checkLeaderboard(currentUserId: Int?) {
         viewModelScope.launch {
             val leaderboard = _leaderboardList.value
 
