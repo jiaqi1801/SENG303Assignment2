@@ -63,7 +63,6 @@ android {
     buildFeatures {
         compose = true
     }
-
 }
 
 dependencies {
@@ -71,29 +70,22 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.compose.foundation)
-    implementation(libs.material3)
-    val room_version = "2.8.1"
-
     implementation(libs.androidx.databinding.compiler)
-
     implementation(libs.androidx.room.runtime)
 
     // If this project uses any Kotlin source, use Kotlin Symbol Processing (KSP)
     // See Add the KSP plugin to your project
     ksp(libs.androidx.room.compiler)
 
-
     // optional - Kotlin Extensions and Coroutines support for Room
     implementation(libs.androidx.room.ktx)
 
-
     // optional - Test helpers
-    testImplementation("androidx.room:room-testing:$room_version")
+    testImplementation(libs.androidx.room.testing)
 
     // optional - Paging 3 Integration
-    implementation("androidx.room:room-paging:$room_version")
-    implementation("androidx.compose.material:material-icons-extended")
-
+    implementation(libs.androidx.room.paging)
+    implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
