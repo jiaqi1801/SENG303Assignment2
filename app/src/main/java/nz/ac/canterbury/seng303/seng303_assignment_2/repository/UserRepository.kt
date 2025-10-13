@@ -1,11 +1,14 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.repository
 
+import android.util.Log
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.comparePassword
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 class UserRepository(private val defaultContext: CoroutineContext,
                      private val userDao: UserDao
@@ -23,4 +26,5 @@ class UserRepository(private val defaultContext: CoroutineContext,
             userDao.insertAll(*sampleUsers.toTypedArray())
         }
     }
+
 }
