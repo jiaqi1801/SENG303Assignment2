@@ -1,12 +1,8 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.models
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import InputTextFieldStateHolder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
@@ -16,45 +12,32 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 
+
 class SignInViewModel(private val userRepository: UserRepository,
                       private val navController: NavController) : ViewModel() {
-    var userName by mutableStateOf("")
-        private set
-    var password by mutableStateOf("")
-        private set
 
-    var userCredentialsState by mutableStateOf(false)
-        private set
-
-
-
-    fun updateUserCredentialsState(newState: Boolean) {
-        userCredentialsState = newState
-    }
-
-    fun updateUserName(newUsername: String) {
-        userName = newUsername
-    }
-
-    fun updatePassword(newPassword: String) {
-        password = newPassword
-    }
+    val userName = InputTextFieldStateHolder(false,
+                                            "abc123",
+                                            "Username")
+    val password = InputTextFieldStateHolder(true, "****", "Password")
 
     private fun resetViewModelState() {
-        updateUserName("")
-        updatePassword("")
-        updateUserCredentialsState(false)
+        userName.reset()
+        password.reset()
     }
 
 
-    fun submitForm() {
+    fun login() {
         viewModelScope.launch(Dispatchers.Main) {
-            val resultOfValidation = userRepository.validateHashedPassword(userName, password)
+            val resultOfValidation = userRepository.validateHashedPassword(
+                userName.textFieldValue, password.textFieldValue
+            )
             if (resultOfValidation) {
+                // Login()
                 resetViewModelState()
                 navController.navigate("Leaderboard")
             } else {
-                updateUserCredentialsState(false)
+                resetViewModelState()
             }
         }
     }
@@ -66,12 +49,11 @@ class SignInViewModel(private val userRepository: UserRepository,
             initializer {
                 val userRepository = this[USER_REPOSITORY] as UserRepository
                 val navController = this[NAV_CONTROLLER] as NavController
-                SignInViewModel(
-                    userRepository = userRepository,
-                    navController =  navController
+                return@initializer SignInViewModel(
+                        userRepository = userRepository,
+                        navController =  navController
                 )
             }
         }
     }
-
 }

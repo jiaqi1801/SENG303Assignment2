@@ -12,7 +12,7 @@ data class User(
     @ColumnInfo(name = "first_name") val firstName: String,
     @ColumnInfo(name = "last_name") val lastName: String,
     @ColumnInfo(name = "hashed_password") val hashedPassword: String,
-    @ColumnInfo(name = "salt") val salt: String
+    @ColumnInfo(name = "salt") val salt: String,
 ) {
     companion object {
         fun getSampleData(): List<User> {
@@ -28,7 +28,7 @@ data class User(
                     "Alice",
                     "Smith",
                     defaultPasswords[0].hashedPassword,
-                    defaultPasswords[0].salt
+                    defaultPasswords[0].salt,
                 ),
                 User(
                     2,
