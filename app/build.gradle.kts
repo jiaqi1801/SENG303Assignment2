@@ -1,3 +1,4 @@
+import com.android.build.api.dsl.Packaging
 import java.util.Properties
 
 android.buildFeatures.buildConfig = true
@@ -13,13 +14,23 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.serialization)
     id("com.google.devtools.ksp")
+    id("androidx.room")
 }
 
 android {
     namespace = "nz.ac.canterbury.seng303.seng303_assignment_2"
     compileSdk = 36
+
+
+    packaging {
+        resources.excludes.addAll(listOf("META-INF/*"))
+    }
+
+    room {
+        schemaDirectory("$projectDir/schemas")
+        generateKotlin = true
+    }
 
     defaultConfig {
         applicationId = "nz.ac.canterbury.seng303.seng303_assignment_2"
@@ -53,33 +64,24 @@ android {
     buildFeatures {
         compose = true
     }
+
 }
 
 dependencies {
     implementation(libs.androidx.databinding.compiler)
-    val room_version = "2.8.1"
 
-    implementation(libs.kotlinx.serialization.json)
-
-    implementation("androidx.room:room-runtime:$room_version")
+    implementation(libs.androidx.room.runtime)
 
     // If this project uses any Kotlin source, use Kotlin Symbol Processing (KSP)
     // See Add the KSP plugin to your project
-    ksp("androidx.room:room-compiler:$room_version")
+    ksp(libs.androidx.room.compiler)
 
 
     // optional - Kotlin Extensions and Coroutines support for Room
-    implementation("androidx.room:room-ktx:$room_version")
+    implementation(libs.androidx.room.ktx)
 
 
     // optional - Test helpers
-    testImplementation("androidx.room:room-testing:$room_version")
-
-    // optional - Paging 3 Integration
-    implementation("androidx.room:room-paging:$room_version")
-
-    implementation(libs.androidx.datastore.preferences)
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
