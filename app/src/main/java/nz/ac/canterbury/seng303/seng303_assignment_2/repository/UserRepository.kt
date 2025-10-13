@@ -5,6 +5,8 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.withContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserPreferences
+import nz.ac.canterbury.seng303.seng303_assignment_2.screens.UserProfile
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserCredentials
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.comparePassword
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.generateHash
@@ -55,7 +57,10 @@ class UserRepository(
             firstName = firstName,
             lastName = lastName,
             hashedPassword = hashed.hashedPassword,
-            salt = hashed.salt
+            salt = hashed.salt,
+            description = "",
+            distance = 0F,
+            points = 0
         )
         userDao.addUser(newUser)
         return newUser
@@ -87,5 +92,19 @@ class UserRepository(
 
     suspend fun updatePoints(userId: Int, points: Int) {
         userDao.updatePoints(userId, points)
+    }
+
+    suspend fun getPreferences(userId: Int): UserPreferences {
+        return userDao.getPreferencesByUser(userId).getOrElse(
+            0, { UserPreferences.defaultPreferences() }
+        )
+    }
+
+    suspend fun updatePreferences(userId: Int, preferences: UserPreferences) {
+        val user = userDao.getUserByUserId(userId)
+        if (user != null) {
+            val updatedUser = user.copy(preferences = preferences)
+            userDao.updateUser(updatedUser)
+        }
     }
 }

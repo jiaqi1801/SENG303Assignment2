@@ -2,13 +2,10 @@ package nz.ac.canterbury.seng303.seng303_assignment_2
 
 import android.Manifest
 import android.os.Build
-import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,10 +21,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -45,9 +42,8 @@ import com.google.android.gms.location.FusedLocationProviderClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.SettingsViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignUpViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignInViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignUpViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.ui.components.SignInPage
@@ -64,6 +60,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -106,20 +103,27 @@ class MainActivity : ComponentActivity() {
         locationPermission = LocationPermission.create(this)
         fusedLocationProvider = LocationServices.getFusedLocationProviderClient(this)
         setContent {
+            val appDatabase = AppDatabase.getInstance(applicationContext)
+
+            val userDao = appDatabase.userDao()
+
+            val userRepository = UserRepository(Dispatchers.IO, userDao)
+
             val settingsViewModel: SettingsViewModel = viewModel(
-                factory = SettingsViewModel.Factory
+                factory = SettingsViewModel.Factory,
+                extras = MutableCreationExtras().apply {
+                    set(SettingsViewModel.USER_REPOSITORY, userRepository)
+                }
             )
-            Seng303assignment2Theme(darkTheme = settingsViewModel.isDarkMode) {
+            Seng303assignment2Theme(settingsViewModel.isDarkMode) {
                 val context = LocalContext.current
                 val navController = rememberNavController()
-                val appDatabase = AppDatabase.getInstance(applicationContext)
-                val userDao = appDatabase.userDao()
-                val userRepository = UserRepository(Dispatchers.IO, userDao)
                 loadSampleData(userRepository, appDatabase)
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
-                val currentUserId = UserSessionManager(context).getUserId()
+                val currentUserId by remember {mutableIntStateOf(UserSessionManager(context).getUserId() ?: -1)}
                 val snackbarHostState = remember { SnackbarHostState() }
+
 
 
                 val friendViewModel: FriendViewModel = viewModel(
@@ -150,6 +154,13 @@ class MainActivity : ComponentActivity() {
                         set(GamePlayViewModel.USER_REPOSITORY, userRepository)
                     }
                 )
+
+
+
+                LaunchedEffect(Unit) {
+                    loadSampleData(userRepository, appDatabase)
+                    settingsViewModel.getPreferences(currentUserId)
+                }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -184,34 +195,40 @@ class MainActivity : ComponentActivity() {
                     Box(modifier = Modifier.padding(innerPadding)) {
                         NavHost(navController = navController, startDestination = "SignIn") {
                             composable("FriendList") {
-                                FriendListScreen(navController, 1, friendViewModel)
+                                FriendListScreen(navController, currentUserId, friendViewModel)
                             }
                             composable("Leaderboard") {
-                                SocialLeaderboardScreen(navController, socialLeaderboardViewModel, currentUserId)
+                                SocialLeaderboardScreen(
+                                    navController,
+                                    socialLeaderboardViewModel,
+                                    currentUserId
+                                )
                             }
                             composable("UserProfile") {
-                                UserProfile(navController, userProfileViewModel)
+                                userProfileViewModel.loadUserProfile(currentUserId)
+                                UserProfile(navController,
+                                            userProfileViewModel)
                             }
                             composable("SignIn") {
                                 SignInPage(application,
                                             userRepository,
                                             navController,
-                                            snackbarHostState
+                                            snackbarHostState,
 
 
                                 )
 
                             }
                             composable("Settings") {
-                                Settings(settingsViewModel.isDarkMode,
-                                    {it -> settingsViewModel.updateIsDarkMode(it)})
+                                Settings(settingsViewModel, navController, currentUserId)
                             }
                             composable("GamePlay") {
                                 GamePlay(
                                     locationPermission,
                                     fusedLocationProvider,
                                     gamePlayViewModel,
-                                    1
+                                    settingsViewModel,
+                                    currentUserId
                                 )
                             }
                             composable("FriendList") {

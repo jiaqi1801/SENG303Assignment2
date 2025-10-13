@@ -13,7 +13,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 
 class FriendViewModel(private val userDao: UserDao, private val friendDao: FriendDao) : ViewModel() {

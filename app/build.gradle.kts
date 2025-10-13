@@ -71,6 +71,7 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.compose.foundation)
+    implementation(libs.material3)
     val room_version = "2.8.1"
 
     implementation(libs.androidx.databinding.compiler)
@@ -103,6 +104,7 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.runtime.android)
     implementation(libs.androidx.navigation.compose.android)
+    implementation(libs.gson)
 
     implementation(libs.android.ndk27)
     implementation(libs.maps.compose.ndk27)

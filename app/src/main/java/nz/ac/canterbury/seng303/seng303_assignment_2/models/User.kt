@@ -17,10 +17,10 @@ data class User(
     @ColumnInfo(name = "last_name") val lastName: String,
     @ColumnInfo(name = "hashed_password") val hashedPassword: String,
     @ColumnInfo(name = "salt") val salt: String,
-    @ColumnInfo(name = "steps") val steps: Int = 0,
-    @ColumnInfo(name = "description") val description: String = "",
-    @ColumnInfo(name = "distance") val distance: Float = 0f,
-    @ColumnInfo(name = "points") val points: Int = 0
+    @ColumnInfo(name = "description") val description: String,
+    @ColumnInfo(name = "distance") val distance: Float,
+    @ColumnInfo(name = "points") val points: Int,
+    @ColumnInfo(name = "preferences") val preferences: UserPreferences = UserPreferences.defaultPreferences()
 ) {
     companion object {
 
@@ -28,7 +28,7 @@ data class User(
             return User(-1,
                         "",
                         "",
-                        "", "", "", -1, "", -1.0f, -1)
+                        "", "", "", "", -1.0f, -1, UserPreferences.defaultPreferences())
         }
 
         fun isNullUser(user: User): Boolean {
@@ -48,7 +48,6 @@ data class User(
                     "Smith",
                     defaultPasswords[0].hashedPassword,
                     defaultPasswords[0].salt,
-                    3923,
                     "I love to walk",
                     100F,
                     10
@@ -60,7 +59,6 @@ data class User(
                     "Johnson",
                     defaultPasswords[1].hashedPassword,
                     defaultPasswords[1].salt,
-                    14,
                     "Bob",
                     0F,
                     1
@@ -72,7 +70,6 @@ data class User(
                     "Lee",
                     defaultPasswords[2].hashedPassword,
                     defaultPasswords[2].salt,
-                    34829304,
                     "Lorem ipsum bluh bluh",
                     0F,
                     0
@@ -84,7 +81,6 @@ data class User(
                     "Oswald",
                     defaultPasswords[2].hashedPassword,
                     defaultPasswords[2].salt,
-                    4200,
                     "Lorem ipsum bluh bluh",
                     0F,
                     0
@@ -96,7 +92,6 @@ data class User(
                     "Ipus",
                     defaultPasswords[2].hashedPassword,
                     defaultPasswords[2].salt,
-                    23231,
                     "Lorem ipsum bluh bluh",
                     0F,
                     0

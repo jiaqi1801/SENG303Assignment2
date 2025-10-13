@@ -31,8 +31,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.google.gson.internal.Primitives
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignUpViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignInViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignUpViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 
 
