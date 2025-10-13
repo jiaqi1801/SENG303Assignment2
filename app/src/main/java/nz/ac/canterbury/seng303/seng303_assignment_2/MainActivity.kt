@@ -19,6 +19,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -148,6 +149,10 @@ class MainActivity : ComponentActivity() {
                     }
                 )
 
+                LaunchedEffect(Unit) {
+                    settingsViewModel.getPreferences(1)
+                }
+
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
@@ -205,6 +210,7 @@ class MainActivity : ComponentActivity() {
                                     locationPermission,
                                     fusedLocationProvider,
                                     gamePlayViewModel,
+                                    settingsViewModel,
                                     1
                                 )
                             }

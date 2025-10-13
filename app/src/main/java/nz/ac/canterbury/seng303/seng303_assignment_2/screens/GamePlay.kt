@@ -69,6 +69,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.FoodCalculator
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.LocationPermission
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.GamePlayViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewModel
 
 var LAYER_IDS = emptyList<String>()
 
@@ -79,11 +80,12 @@ fun GamePlay(
     locationPermission: LocationPermission,
     fusedLocationProvider: FusedLocationProviderClient,
     gamePlayViewModel: GamePlayViewModel,
+    settingsViewModel: SettingsViewModel,
     userId: Int
 ) {
     val ctx = LocalContext.current
-
     val userPoints by gamePlayViewModel.points.collectAsStateWithLifecycle()
+    val usersPacman by settingsViewModel.selectedPacman.collectAsStateWithLifecycle()
 
 //    ============================== Set up location provider ==============================
     val userDistance by gamePlayViewModel.distance.collectAsStateWithLifecycle()
@@ -172,8 +174,11 @@ fun GamePlay(
 //  ================================= User location indicator =================================
 
     val locationIndicator = LocationPuck3D(
-        modelUri = "asset://pacman/pacman_that_nobody_asked_for.glb",
-        modelScale = listOf(0.4f, 0.4f, 0.4f)
+        modelUri = usersPacman.filePath,
+        modelScale = usersPacman.modelScale,
+        modelRotation = listOf(0f, 0f, 20f),
+        modelCastShadows = true,
+        modelReceiveShadows = true
     )
 
 //  ====================================== Remember stuff ======================================
