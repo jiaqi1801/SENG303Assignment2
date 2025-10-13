@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.repository
 
+import android.content.Context
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.withContext
@@ -8,12 +9,14 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserPreferences
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.comparePassword
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.generateHash
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
 
 class UserRepository(
     private val defaultContext: CoroutineContext,
-    private val userDao: UserDao
+    private val userDao: UserDao,
+    private val context: Context
 ) {
     suspend fun validateHashedPassword(userName: String, plainTextPassword: String): Boolean {
         return withContext(coroutineContext) {
@@ -33,7 +36,7 @@ class UserRepository(
     suspend fun registerUser(username: String, password: String, firstName: String, lastName: String) : User {
         val usernameExisted = userDao.isUsernameTaken(username)
         if (usernameExisted > 0) {
-            throw Exception("Username already exists")
+            throw Exception(context.getString(R.string.username_exist))
         }
 
         val hashed = generateHash(password)

@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val appDatabase = AppDatabase.getInstance(applicationContext)
                 val userDao = appDatabase.userDao()
-                val userRepository = UserRepository(Dispatchers.IO, userDao)
+                val userRepository = UserRepository(Dispatchers.IO, userDao, context)
                 val navBackStackEntry = navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry.value?.destination?.route
                 val currentUserId = UserSessionManager(context).getUserId()

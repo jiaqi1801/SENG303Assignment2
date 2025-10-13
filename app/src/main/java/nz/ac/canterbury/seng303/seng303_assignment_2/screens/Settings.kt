@@ -141,5 +141,12 @@ fun Settings(settingsViewModel: SettingsViewModel, navController: NavController,
                 Text(ctx.getString(R.string.cancel))
             }
         }
+
+        Button(
+            onClick = { UserSessionManager(ctx).clearSession() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(ctx.getString(R.string.sign_out))
+        }
     }
 }

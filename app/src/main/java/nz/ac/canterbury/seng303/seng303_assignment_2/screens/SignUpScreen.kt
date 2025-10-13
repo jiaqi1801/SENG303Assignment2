@@ -15,14 +15,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.mapbox.maps.extension.compose.style.layers.generated.LocationIndicatorLayer
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.SignInViewModel
 
 @Composable
 fun SignUpScreen(
     signInViewModel: SignInViewModel
 ) {
+    val context = LocalContext.current
     val firstName = signInViewModel.firstName
     val lastName = signInViewModel.lastName
     val username = signInViewModel.userName
@@ -40,7 +44,7 @@ fun SignUpScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Welcome to Walkman",
+            text = context.getString(R.string.welcome_text),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary
         )
@@ -50,7 +54,7 @@ fun SignUpScreen(
         OutlinedTextField(
             value = firstName,
             onValueChange = { signInViewModel.updateFirstName(it) },
-            label = { Text("First Name") },
+            label = { Text(context.getString(R.string.firstname)) },
             isError = firstNameError != null,
             supportingText = { firstNameError?.let { Text(it, color = Color.Red) } },
             modifier = Modifier.fillMaxWidth()
@@ -61,7 +65,7 @@ fun SignUpScreen(
         OutlinedTextField(
             value = lastName,
             onValueChange = { signInViewModel.updateLastName(it) },
-            label = { Text("Last Name") },
+            label = { Text(context.getString(R.string.lastname)) },
             isError = lastNameError != null,
             supportingText = { lastNameError?.let { Text(it, color = Color.Red) } },
             modifier = Modifier.fillMaxWidth()
@@ -72,7 +76,7 @@ fun SignUpScreen(
         OutlinedTextField(
             value = username,
             onValueChange = { signInViewModel.updateUserName(it) },
-            label = { Text("Username") },
+            label = { Text(context.getString(R.string.username)) },
             isError = usernameError != null,
             supportingText = { usernameError?.let { Text(it, color = Color.Red) } },
             modifier = Modifier.fillMaxWidth()
@@ -83,7 +87,7 @@ fun SignUpScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { signInViewModel.updatePassword(it) },
-            label = { Text("Password") },
+            label = { Text(context.getString(R.string.password)) },
             isError = passwordError != null,
             supportingText = { passwordError?.let { Text(it, color = Color.Red) } },
             visualTransformation = PasswordVisualTransformation(),
@@ -96,7 +100,7 @@ fun SignUpScreen(
             onClick = { signInViewModel.submitRegistration() },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Sign Up")
+            Text(context.getString(R.string.signup))
         }
     }
 }

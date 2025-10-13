@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 
@@ -84,10 +85,10 @@ class SignInViewModel(
                 usernameError = null
                 navController.navigate("UserProfile")
             } catch (e: Exception) {
-                if(e.message?.contains("Username already exists") == true) {
-                    usernameError = "Username already exists"
+                if(e.message?.contains(context.getString(R.string.username_exist)) == true) {
+                    usernameError = context.getString(R.string.username_exist)
                 } else {
-                    usernameError = "Registration failed"
+                    usernameError = context.getString(R.string.registration_error)
                 }
             }
         }
@@ -97,22 +98,22 @@ class SignInViewModel(
         var valid = true
 
         if (firstName.isBlank()) {
-            firstNameError = "First name is required"
+            firstNameError = context.getString(R.string.firstname_error)
             valid = false
         }
         if (lastName.isBlank()) {
-            lastNameError = "Last name is required"
+            lastNameError = context.getString(R.string.lastname_error)
             valid = false
         }
         if (userName.isBlank()) {
-            usernameError = "Username is required"
+            usernameError = context.getString(R.string.username_error)
             valid = false
         }
         if (password.isBlank()) {
-            passwordError = "Password is required"
+            passwordError = context.getString(R.string.password_error)
             valid = false
         } else if (!checkPasswordValidity(password)) {
-            passwordError = "Password must have at least 6 characters, 1 upper, 1 lower, 1 number"
+            passwordError = context.getString(R.string.password_valid)
             valid = false
         }
 

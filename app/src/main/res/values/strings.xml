@@ -8,5 +8,18 @@
     <string name="points">Points: %1$d</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
-
+    <string name="welcome_text">Welcome to Walkman</string>
+    <string name="firstname">First Name</string>
+    <string name="lastname">Last Name</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="signup">Sign Up</string>
+    <string name="firstname_error">First name is required</string>
+    <string name="lastname_error">Last name is required</string>
+    <string name="username_error">Username is required</string>
+    <string name="password_error">Password is required</string>
+    <string name="password_valid">Password must have at least 6 characters, 1 upper, 1 lower, 1 number</string>
+    <string name="username_exist">Username already exists</string>
+    <string name="registration_error">Registration failed</string>
+    <string name="sign_out">Sign Out</string>
 </resources>
