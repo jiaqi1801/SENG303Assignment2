@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,11 +45,17 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewMode
 fun Settings(
     settingsViewModel: SettingsViewModel,
     navController: NavController,
-    userId: Int
+    userSessionManager: UserSessionManager
 ) {
 
     val ctx = LocalContext.current
-    settingsViewModel.getPreferences(userId)
+    var userId: Int? = null
+
+    LaunchedEffect(Unit) {
+        userId = userSessionManager.getUserId()
+        settingsViewModel.getPreferences(userId)
+    }
+
     val selectedPacman by settingsViewModel.selectedPacman.collectAsStateWithLifecycle()
     val selectedColor by settingsViewModel.selectedColour.collectAsStateWithLifecycle()
 
@@ -174,7 +181,9 @@ fun Settings(
         ) {
             Button(
                 onClick = {
-                    settingsViewModel.savePreferences(userId)
+                    if (userId != null) {
+                        settingsViewModel.savePreferences(userId)
+                    }
                     Toast.makeText(
                         ctx,
                         ctx.getString(R.string.save_settings_success),
