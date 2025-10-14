@@ -35,6 +35,9 @@
     <string name="progress_saved">"Progress Saved!"</string>
     <string name="invalid_text_field">The length of this field must be greater than two characters.</string>
     <string name="invalid_password_field">The password field must be at least 6 characters long and contain each of the following: lower-case letter, upper-case letter and a numeric value</string>
+    <string name="incoming_request">Friend Requests</string>
+    <string name="accept_request">Accept</string>
+    <string name="decline_request">Decline</string>
 
     <!--    Pacman names    -->
     <string name="original_pacman">Original Pacman</string>

@@ -48,7 +48,6 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FriendListScreen(
-    currentUserId: Int,
     friendViewModel: FriendViewModel
 ) {
     val textFieldState = rememberTextFieldState()
@@ -251,7 +250,7 @@ fun IncomingRequestsSection(
         ) {
             Text(
                 // nees string resource
-                text = "INCOMING",
+                text = ctx.getString(R.string.incoming_request),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
@@ -272,14 +271,14 @@ fun IncomingRequestsSection(
                                 friendViewModel.acceptFriendRequest(currentUserId, requester.uid)
                             }) {
                                 // need string resource
-                                Text("Accept")
+                                Text(ctx.getString(R.string.accept_request))
                             }
 
                             Button(onClick = {
                                 friendViewModel.declineFriendRequest(currentUserId, requester.uid)
                             }) {
                                 // need string resource
-                                Text("Decline")
+                                Text(ctx.getString(R.string.decline_request))
                             }
                         }
                     }
