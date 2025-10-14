@@ -8,21 +8,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
-import kotlin.math.sign
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
+
 
 
 @Composable
 fun SignInComponent(signIn: () -> Unit,
                     userName: InputTextFieldStateHolder,
                     password: InputTextFieldStateHolder) {
+    val ctx = LocalContext.current
 
     return Column () {
                 OutlinedTextField(userName.textFieldValue,
@@ -49,7 +50,7 @@ fun SignInComponent(signIn: () -> Unit,
 
                 Button(
                     onClick = { signIn() },
-                    content = {Text("Login")},
+                    content = {Text(ctx.getString(R.string.login))},
                     enabled = (userName.isReadyToSubmit() &&
                                 password.isReadyToSubmit()
                             )
