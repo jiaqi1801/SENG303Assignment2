@@ -37,6 +37,7 @@ import androidx.navigation.NavController
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.FoodColours
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Pacman
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewModel
 
 @Composable
@@ -56,7 +57,9 @@ fun Settings(
     ) {
 
         Row(
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp)
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(16.dp)
         ) {
             Text(
                 text = "Settings Page",
@@ -161,8 +164,6 @@ fun Settings(
                         )
                     }
                 }
-
-
             }
         }
 
@@ -195,6 +196,16 @@ fun Settings(
             ) {
                 Text(ctx.getString(R.string.cancel))
             }
+        }
+
+        Button(
+            onClick = {
+                UserSessionManager(ctx).clearSession()
+                navController.navigate("SignIn")
+            },
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) {
+            Text(ctx.getString(R.string.logout))
         }
     }
 }
