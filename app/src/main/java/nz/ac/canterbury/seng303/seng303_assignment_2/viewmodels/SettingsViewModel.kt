@@ -24,6 +24,7 @@ class SettingsViewModel(
     val userRepository: UserRepository
 ) : ViewModel() {
 
+    private var lastLoadedUser: Int? = null
     private val _selectedPacman = MutableStateFlow(Pacman.defaultPacman())
     val selectedPacman: StateFlow<Pacman> = _selectedPacman
     private val _selectedColour = MutableStateFlow(FoodColours.PINK)
@@ -46,6 +47,10 @@ class SettingsViewModel(
     }
 
     fun getPreferences(userId: Int) {
+        if (lastLoadedUser == userId) {
+            return
+        }
+        lastLoadedUser = userId
         viewModelScope.launch {
             val userPreferences: UserPreferences? = userRepository.getPreferences(userId)
             if (userPreferences != null) {
