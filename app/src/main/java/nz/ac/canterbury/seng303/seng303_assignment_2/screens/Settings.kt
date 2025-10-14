@@ -72,16 +72,10 @@ fun Settings(
                 .align(Alignment.CenterHorizontally)
                 .padding(16.dp)
         ) {
-            Text(
-                text = ctx.getString(R.string.settings_page) ,
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Switch(
+                settingsViewModel.isDarkMode,
+                onCheckedChange = { it -> settingsViewModel.updateIsDarkMode(it) })
         }
-
-
-        Switch(
-            settingsViewModel.isDarkMode,
-            onCheckedChange = { it -> settingsViewModel.updateIsDarkMode(it) })
 
         HorizontalDivider()
 

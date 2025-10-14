@@ -8,26 +8,36 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Leaderboard
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -73,6 +83,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -148,13 +159,59 @@ class MainActivity : ComponentActivity() {
                     settingsViewModel.getPreferences(currentUserId)
                 }
 
+                val navBackStackEntry by navController.currentBackStackEntryAsState()
+                val currentScreen = navBackStackEntry?.destination?.route
+
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-                    bottomBar = {
-                        val navBackStackEntry by navController.currentBackStackEntryAsState()
-                        val currentScreen = navBackStackEntry?.destination?.route
+                    topBar = {
+                        if (currentScreen != "GamePlay") {
+                            TopAppBar(
+                                title = {
+                                    val title = when (currentScreen) {
+                                        "UserProfile" -> context.getString(R.string.my_profile)
+                                        "FriendList" -> context.getString(R.string.friends)
+                                        "Leaderboard" -> context.getString(R.string.leaderboard)
+                                        "Settings" -> context.getString(R.string.my_settings)
+                                        "SignIn" -> context.getString(R.string.login)
+                                        else -> ""
+                                    }
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = title,
+                                            color = Color.White,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
 
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.primary
+                                ),
+                                actions = {
+                                    when (currentScreen) {
+                                        "UserProfile" -> {
+                                            IconButton(onClick = { navController.navigate("Settings") }) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Settings,
+                                                    contentDescription = context.getString(R.string.my_settings),
+                                                    tint = Color.White
+                                                )
+                                            }
+                                        }
+
+                                        else -> ""
+                                    }
+                                }
+
+                            )
+                        }
+                    },
+                    bottomBar = {
                         if (currentScreen != "SignIn") {
                             NavigationBar {
                                 val navItems = listOf(
@@ -203,7 +260,7 @@ class MainActivity : ComponentActivity() {
                                     userRepository,
                                     navController,
                                     snackbarHostState
-                                    )
+                                )
                             }
                             composable("Settings") {
                                 Settings(settingsViewModel, navController, userSessionManager)
