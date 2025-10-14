@@ -73,7 +73,7 @@ fun UserProfile(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { navController.navigate(ctx.getString(R.string.my_settings)) }) {
+                    IconButton(onClick = { navController.navigate("Settings") }) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = ctx.getString(R.string.my_settings),
