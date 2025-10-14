@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 
 
@@ -57,12 +58,14 @@ fun FriendListScreen(
 ) {
     val textFieldState = rememberTextFieldState()
     val searchResults by friendViewModel.searchResults.collectAsState()
-
     val ctx = LocalContext.current
     val friends by friendViewModel.friends.collectAsState()
+    val currentUserId = remember { UserSessionManager(ctx.applicationContext).getUserId() }
 
-
-    friendViewModel.loadFriends(currentUserId)
+    LaunchedEffect(currentUserId) {
+        friendViewModel.refreshState()
+        friendViewModel.loadFriends(currentUserId)
+    }
 
     Scaffold(
         topBar = {
@@ -111,6 +114,14 @@ fun FriendListScreen(
                 ) { friend ->
                     FriendItem(friend)
                     HorizontalDivider()
+                }
+
+                item {
+                    IncomingRequestsSection(
+                        friendViewModel = friendViewModel,
+                        currentUserId = currentUserId,
+                        ctx = ctx
+                    )
                 }
             }
         }
@@ -242,6 +253,65 @@ fun SimpleSearchBar(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun IncomingRequestsSection(
+    friendViewModel: FriendViewModel,
+    currentUserId: Int,
+    ctx: Context
+) {
+    val incomingRequests by friendViewModel.incomingRequests.collectAsState()
+
+    LaunchedEffect(currentUserId) {
+        friendViewModel.loadIncomingRequests(currentUserId)
+    }
+
+    if (incomingRequests.isNotEmpty()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Text(
+                // nees string resource
+                text = "INCOMING",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+            incomingRequests.forEach { requester ->
+                ListItem(
+                    headlineContent = {
+                        Text("${requester.firstName} ${requester.lastName}")
+                    },
+                    supportingContent = {
+                        Text(ctx.getString(R.string.username, requester.userName))
+                    },
+                    trailingContent = {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(onClick = {
+                                friendViewModel.acceptFriendRequest(currentUserId, requester.uid)
+                            }) {
+                                // need string resource
+                                Text("Accept")
+                            }
+
+                            Button(onClick = {
+                                friendViewModel.declineFriendRequest(currentUserId, requester.uid)
+                            }) {
+                                // need string resource
+                                Text("Decline")
+                            }
+                        }
+                    }
+                )
+                HorizontalDivider()
             }
         }
     }

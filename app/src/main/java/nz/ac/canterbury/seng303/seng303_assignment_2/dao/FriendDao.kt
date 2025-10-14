@@ -48,4 +48,12 @@ interface FriendDao {
            OR (user_id = :friendId AND friend_id = :userId)
     """)
     suspend fun removeFriendship(userId: Int, friendId: Int)
+
+    @Query("""
+        SELECT u.* FROM user AS u
+        INNER JOIN Friend AS f ON u.uid = f.user_id
+        WHERE f.friend_id = :currentUserId AND f.status = 1
+        """)
+    suspend fun getIncomingFriendRequests(currentUserId: Int): List<User>
+
 }

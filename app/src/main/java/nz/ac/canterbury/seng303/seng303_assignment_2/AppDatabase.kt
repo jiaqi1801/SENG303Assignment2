@@ -11,7 +11,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.Converter
 
-@Database(entities = [User::class, Friend::class], version = 10)
+@Database(entities = [User::class, Friend::class], version = 11)
 @TypeConverters(Converter::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao

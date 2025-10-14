@@ -20,6 +20,9 @@ class FriendViewModel(private val userDao: UserDao, private val friendDao: Frien
     val searchResults: StateFlow<List<User>> = _searchResults
     private val _friends = MutableStateFlow<List<User>>(emptyList())
     val friends: StateFlow<List<User>> = _friends
+    private val _incomingRequests = MutableStateFlow<List<User>>(emptyList())
+    val incomingRequests: StateFlow<List<User>> = _incomingRequests
+
 
     fun searchUsers(query: String, currentUserId: Int) {
         viewModelScope.launch {
@@ -77,6 +80,26 @@ class FriendViewModel(private val userDao: UserDao, private val friendDao: Frien
     private suspend fun updateTheUi(currentUserId: Int) {
         _friends.value = friendDao.getFriendsByUserId(currentUserId)
         _searchResults.value = _searchResults.value.toList()
+    }
+
+    fun loadIncomingRequests(currentUserId: Int) {
+        viewModelScope.launch {
+            _incomingRequests.value = friendDao.getIncomingFriendRequests(currentUserId)
+        }
+    }
+
+    fun declineFriendRequest(currentUserId: Int, otherUserId: Int) {
+        viewModelScope.launch {
+            val relation = friendDao.getFriendStatus(otherUserId, currentUserId)
+            relation?.let { friendDao.removeFriend(it) }
+            loadIncomingRequests(currentUserId)
+        }
+    }
+
+    fun refreshState() {
+        _friends.value = emptyList()
+        _searchResults.value = emptyList()
+        _incomingRequests.value = emptyList()
     }
 
     companion object {
