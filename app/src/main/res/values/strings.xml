@@ -24,5 +24,10 @@
     <string name="girl_pacman">Girl Pacman</string>
     <string name="alien_pacman">Alien Pacman</string>
 
+    <string name="leaderboard_update">Leaderboard Update</string>
+    <string name="just_passed_you">%1$s %2$s just passed you on the leaderboard!</string>
+    <string name="time_left">%1$02d:%2$02d:%3$02d</string>
+
+
 
 </resources>

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.NotificationHelper
@@ -51,8 +52,8 @@ class SocialLeaderboardViewModel(
                 friendAbove?.let { friend ->
                     notificationHelper.showNotification(
                         context,
-                        title = "Leaderboard Update",
-                        content = "${friend.firstName} ${friend.lastName} just passed you on the leaderboard!"
+                        title = context.getString(R.string.leaderboard_update),
+                        content = context.getString(R.string.just_passed_you, friend.firstName, friend.lastName)
                     )
                 }
             }
@@ -76,7 +77,7 @@ class SocialLeaderboardViewModel(
                 val minutes = (diff / (1000 * 60)) % 60
                 val seconds = (diff / 1000) % 60
 
-                _timeLeft.value = String.format("%02d:%02d:%02d", hours, minutes, seconds)
+                _timeLeft.value = context.getString(R.string.time_left, hours, minutes, seconds)
 
                 kotlinx.coroutines.delay(1000) // update every second
             }
