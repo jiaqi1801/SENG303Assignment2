@@ -41,10 +41,12 @@ enum class SignInPageTabs {
 @Composable
 
 
-fun SignInPage(application: Application,
-               userRepository: UserRepository,
-               navController: NavController,
-               snackbarHostState: SnackbarHostState) {
+fun SignInPage(
+    application: Application,
+    userRepository: UserRepository,
+    navController: NavController,
+    snackbarHostState: SnackbarHostState
+) {
     var selectedTab by remember { mutableStateOf(SignInPageTabs.SIGNIN_PAGE) }
 
     val context = LocalContext.current

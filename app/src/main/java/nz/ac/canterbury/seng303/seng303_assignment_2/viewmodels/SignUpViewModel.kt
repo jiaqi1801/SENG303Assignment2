@@ -56,9 +56,12 @@ class SignUpViewModel(private val application: Application,
                 )
                 val userInDb = userRepository.userInDb(userName.textFieldValue)
                 if (userInDb) {
-                    UserSessionManager(application).createSession(user.uid)
-                    navController.navigate("UserProfile")
+                    val userSaved = userRepository.getUserByUserName(user.userName)
+                    val session = UserSessionManager(application)
+                    session.clearSession()
+                    session.createSession(userSaved.uid)
                     resetViewModelState()
+                    navController.navigate("UserProfile")
                 } else {
                     snackbarHostState.showSnackbar(application.getString(R.string.user_login_not_found))
                 }
