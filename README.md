@@ -9,6 +9,11 @@
 4. The token is saved under CI/CD -> Variables on this project
 5. Run app
 
+## Default user account
+| Username          | Password |
+|-------------------|----------|
+| AliceLovesWalking | Default1 |
+
 ## Authors
 - Jia Qi Sim
 - William Tebbutt
