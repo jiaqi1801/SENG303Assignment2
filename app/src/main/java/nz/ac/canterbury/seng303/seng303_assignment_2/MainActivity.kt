@@ -203,7 +203,6 @@ class MainActivity : ComponentActivity() {
                                                 )
                                             }
                                         }
-
                                         else -> ""
                                     }
                                 }

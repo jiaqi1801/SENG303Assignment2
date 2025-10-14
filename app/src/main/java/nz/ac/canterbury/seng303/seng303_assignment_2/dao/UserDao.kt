@@ -69,4 +69,14 @@ interface UserDao {
 
     @Query("SELECT preferences FROM user WHERE uid = :userId")
     suspend fun getPreferencesByUser(userId: Int): UserPreferences?
+
+    @Query("""
+        SELECT COUNT(*) 
+        FROM user 
+        WHERE distance > (
+        SELECT distance 
+        FROM user 
+        WHERE uid = :userId)
+    """)
+    suspend fun getUserRank(userId: Int): Int
 }

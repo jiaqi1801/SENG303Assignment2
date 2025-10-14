@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
+import kotlinx.coroutines.Dispatchers
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Pacman
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
@@ -54,9 +55,14 @@ fun UserProfile(
     val selectedPacman by settingsViewModel.selectedPacman.collectAsStateWithLifecycle(
         initialValue = Pacman.defaultPacman()
     )
+    val rank = remember { mutableStateOf(0) }
+
     LaunchedEffect(userId) {
         viewModel.loadUserProfile(userId)
         friendViewModel.loadFriendsRankedByDistance(userId)
+        viewModel.getUserRank(userId) { fetchedRank ->
+            rank.value = fetchedRank
+        }
     }
     val scrollState = rememberScrollState()
 
@@ -69,9 +75,9 @@ fun UserProfile(
             UserCard(
                 name = "${user.firstName} ${user.lastName}",
                 username = user.userName,
-                description = user.description,
                 distance = user.distance,
-                pacmanImg = selectedPacman.imageResource
+                pacmanImg = selectedPacman.imageResource,
+                leaderboardRank = rank.value
             )
             FriendsCard(friends = friends)
         }
@@ -83,9 +89,9 @@ fun UserProfile(
 fun UserCard(
     name: String,
     username: String,
-    description: String,
     distance: Float,
-    pacmanImg: Int
+    pacmanImg: Int,
+    leaderboardRank: Int
 ) {
     Card(
         modifier = Modifier
@@ -130,11 +136,6 @@ fun UserCard(
                 }
             }
 
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium.copy(color = Color.Gray)
-            )
-
             HorizontalDivider(
                 color = Color.LightGray,
                 thickness = 1.dp,
@@ -147,7 +148,7 @@ fun UserCard(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = ctx.getString(R.string.leaderboard_ranking),
+                    text = "${ctx.getString(R.string.leaderboard_ranking)}: $leaderboardRank",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
