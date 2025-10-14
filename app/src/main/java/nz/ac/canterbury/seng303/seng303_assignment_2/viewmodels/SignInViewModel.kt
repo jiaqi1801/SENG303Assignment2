@@ -22,12 +22,17 @@ class SignInViewModel(
 ) : ViewModel() {
 
     val userName = InputTextFieldStateHolder(
+        application,
         false,
         application.getString(R.string.enter_username),
         application.getString(R.string.username_)
     )
 
-    val password = InputTextFieldStateHolder(true, application.getString(R.string.enter_password), application.getString(R.string.password))
+    val password = InputTextFieldStateHolder(
+        application,
+        true,
+        application.getString(R.string.enter_password),
+        application.getString(R.string.password))
 
     private fun resetViewModelState() {
         userName.reset()
@@ -63,6 +68,7 @@ class SignInViewModel(
                 userName.resetAsInvalid()
                 password.resetAsInvalid()
             }
+
         }
     }
 

@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,6 +54,8 @@ fun UserProfile(
     }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
+
 
     Scaffold(
         topBar = {
@@ -63,17 +66,17 @@ fun UserProfile(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "My Profile",
+                            text = ctx.getString(R.string.my_profile),
                             color = Color.White,
                             textAlign = TextAlign.Center
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = { navController.navigate("Settings") }) {
+                    IconButton(onClick = { navController.navigate(ctx.getString(R.string.my_settings)) }) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings",
+                            contentDescription = ctx.getString(R.string.my_settings),
                             tint = Color.White
                         )
                     }
@@ -124,6 +127,7 @@ fun UserCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
+        val ctx = LocalContext.current
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -136,7 +140,7 @@ fun UserCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.AccountCircle,
-                    contentDescription = "Profile picture",
+                    contentDescription = LocalContext.current.getString(R.string.my_profile_picture),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(64.dp)
                 )
@@ -171,11 +175,11 @@ fun UserCard(
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Total Distance Walked: $distance",
+                    text = "${ctx.getString(R.string.total_distance_walked)} $distance",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = "Leaderboard Ranking: #$leaderboardRank",
+                    text =  ctx.getString(R.string.leaderboard_ranking),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -193,6 +197,7 @@ fun FriendsCard(friends: List<String>) {
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
+        val ctx = LocalContext.current
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -200,7 +205,7 @@ fun FriendsCard(friends: List<String>) {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Friends",
+                text = ctx.getString(R.string.friends),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -209,7 +214,7 @@ fun FriendsCard(friends: List<String>) {
             Divider(color = Color.LightGray, thickness = 1.dp)
 
             if (friends.isEmpty()) {
-                Text("You don't have any friends yet!", color = Color.Gray)
+                Text(ctx.getString(R.string.no_friends), color = Color.Gray)
             } else {
                 friends.forEach { friendName ->
                     Text(friendName, style = MaterialTheme.typography.bodyMedium)

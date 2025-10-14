@@ -62,7 +62,7 @@ fun Settings(
                 .padding(16.dp)
         ) {
             Text(
-                text = "Settings Page",
+                text = ctx.getString(R.string.settings_page) ,
                 style = MaterialTheme.typography.headlineMedium
             )
         }
@@ -104,7 +104,7 @@ fun Settings(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     tint = Color.White,
-                                    contentDescription = "Selected",
+                                    contentDescription = ctx.getString(R.string.selected),
                                     modifier = Modifier
                                         .align(Alignment.Center)
                                         .size(80.dp)
@@ -153,7 +153,7 @@ fun Settings(
                         Icon(
                             imageVector = Icons.Default.Check,
                             tint = Color.White,
-                            contentDescription = "Selected",
+                            contentDescription = ctx.getString(R.string.selected),
                             modifier = Modifier
                                 .align(Alignment.Center)
                                 .size(35.dp)
@@ -177,7 +177,7 @@ fun Settings(
                     settingsViewModel.savePreferences(userId)
                     Toast.makeText(
                         ctx,
-                        "Successfully saved your settings!",
+                        ctx.getString(R.string.save_settings_success),
                         Toast.LENGTH_SHORT
                     )
                         .show()

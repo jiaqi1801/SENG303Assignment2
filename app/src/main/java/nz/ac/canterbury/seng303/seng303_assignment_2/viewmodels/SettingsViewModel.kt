@@ -18,6 +18,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.FoodColours
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Pacman
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserPreferences
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 
 class SettingsViewModel(
     val userRepository: UserRepository

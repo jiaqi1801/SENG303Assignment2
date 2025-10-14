@@ -20,7 +20,21 @@
     <string name="welcome_to_walkman">Welcome to Walkman</string>
     <string name="signin">Sign-in</string>
     <string name="signup">Sign-up</string>
-
+    <string name="my_profile">My Profile</string>
+    <string name="my_settings">My Settings</string>
+    <string name="my_profile_picture">My Profile Picture</string>
+    <string name="total_distance_walked">Total Distance Walked: </string>
+    <string name="no_friends">You don\'t have any friends yet!"</string>
+    <string name="leaderboard_ranking">Leaderboard Ranking</string>
+    <string name="self_reference">(You)</string>
+    <string name="leaderboard">Leaderboard</string>
+    <string name="reset_in">Reset in:</string>
+    <string name="save_settings_success">Successfully saved your settings!</string>
+    <string name="selected">Selected</string>
+    <string name="settings_page">Settings Page</string>
+    <string name="progress_saved">"Progress Saved!"</string>
+    <string name="invalid_text_field">The length of this field must be greater than two characters.</string>
+    <string name="invalid_password_field">The password field must be at least 6 characters long and contain each of the following: lower-case letter, upper-case letter and a numeric value</string>
 
     <!--    Pacman names    -->
     <string name="original_pacman">Original Pacman</string>

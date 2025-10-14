@@ -28,6 +28,7 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 
 @Composable
 fun SocialLeaderboardScreen(
@@ -60,11 +61,11 @@ fun SocialLeaderboardScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Leaderboard",
+                    text =  context.getString(R.string.leaderboard),
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.padding(16.dp),
                 )
-                Text(text = "Reset in: $timeleft")
+                Text(text = "${context.getString(R.string.reset_in)}$timeleft")
             }
             HorizontalDivider()
         }
@@ -85,6 +86,7 @@ fun UserItem(
     user: User,
     isCurrentUser: Boolean
 ) {
+    val ctx = LocalContext.current
     val backgroundColor = if (isCurrentUser) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
     } else {
@@ -115,7 +117,7 @@ fun UserItem(
             Column {
                 Text(
                     text = if (isCurrentUser) {
-                        "${user.firstName} ${user.lastName} (You)"
+                        "${user.firstName} ${user.lastName} ${ctx.getString(R.string.self_reference)}"
                     } else {
                         "${user.firstName} ${user.lastName}"
                     },

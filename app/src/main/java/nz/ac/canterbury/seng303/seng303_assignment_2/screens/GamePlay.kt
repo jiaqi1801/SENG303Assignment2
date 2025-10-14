@@ -125,6 +125,7 @@ fun GamePlay(
 
     @RequiresPermission(anyOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     fun startLocationUpdates() {
+
         if (ActivityCompat.checkSelfPermission(
                 ctx,
                 Manifest.permission.ACCESS_FINE_LOCATION
@@ -237,7 +238,7 @@ fun GamePlay(
                     fusedLocationProvider.removeLocationUpdates(locationCallback)
                     gamePlayViewModel.saveGameResultsToDB(userId)
                     gamePlayViewModel.clear()
-                    Toast.makeText(ctx, "Progress Saved!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, ctx.getString(R.string.progress_saved)  , Toast.LENGTH_SHORT).show()
                 } else {
                     startLocationUpdates()
                 }

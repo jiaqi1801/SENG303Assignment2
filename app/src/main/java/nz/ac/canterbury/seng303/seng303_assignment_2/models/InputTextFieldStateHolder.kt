@@ -1,16 +1,20 @@
+import android.app.Application
 import android.renderscript.ScriptGroup
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 
-class InputTextFieldStateHolder(private val isSecret: Boolean,
+class InputTextFieldStateHolder(private val application: Application,
+                                private val isSecret: Boolean,
                                 placeHolderText: String,
                                 label: String) {
-
     val placeHolderText: String = if (isSecret) "********" else placeHolderText
     val labelText = label
+
     var textFieldValue: String by mutableStateOf("")
         private set
     var textFieldState: InputTextFieldState by mutableStateOf<InputTextFieldState>(
@@ -48,15 +52,14 @@ class InputTextFieldStateHolder(private val isSecret: Boolean,
             helperText = ""
             textFieldState = InputTextFieldState.VALID
         } else {
-            helperText = "The password field must be at least 6 characters long and contain each of the following: " +
-                         "lower-case letter, upper-case letter and a numeric value"
+            helperText = application.getString(R.string.invalid_password_field)
             textFieldState = InputTextFieldState.INCOMPLETE
         }
     }
 
     private fun updateTextFieldState() {
         if (textFieldValue.length < 2) {
-            helperText = "The length of this field must be greater than two characters."
+            helperText = application.applicationContext.getString(R.string.invalid_text_field)
             textFieldState = InputTextFieldState.INCOMPLETE
         } else {
             helperText = ""

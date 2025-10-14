@@ -61,25 +61,4 @@ fun SignInComponent(signIn: () -> Unit,
 
 
 
-@Preview(showBackground = true, widthDp = 400, heightDp = 800)
-@Composable
-fun SignInComponentPreview() {
-    val testUsername = InputTextFieldStateHolder(false,
-        "abc123",
-        "Username"
-    )
-
-    val testPassword = InputTextFieldStateHolder(true,
-        "****",
-        "Password"
-    )
-
-    SignInComponent({ Log.i("USER_LOGIN","Submit")},
-        testUsername,
-        testPassword
-    )
-
-}
-
-
 

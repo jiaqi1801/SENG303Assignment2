@@ -1,12 +1,15 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.ui.components
 
 import InputTextFieldStateHolder
+import android.app.Application
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
 
 
@@ -17,6 +20,8 @@ fun SignUp(signUp: () -> Unit,
            firstName: InputTextFieldStateHolder,
            lastName: InputTextFieldStateHolder
 ) {
+
+    val ctx = LocalContext.current
     return Column() {
         TextField(userName.textFieldValue,
             onValueChange = {it -> userName.updateTextField(it) },
@@ -54,7 +59,7 @@ fun SignUp(signUp: () -> Unit,
 
         Button(
             onClick = { signUp() },
-            content = {Text("Signup")},
+            content = {Text(ctx.getString(R.string.signup))},
             enabled = (userName.isReadyToSubmit() &&
                         password.isReadyToSubmit() &&
                         firstName.isReadyToSubmit() &&

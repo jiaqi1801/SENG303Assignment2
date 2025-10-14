@@ -19,20 +19,26 @@ class SignUpViewModel(private val application: Application,
                       private val snackbarHostState: SnackbarHostState
 ) : ViewModel() {
 
-    val userName = InputTextFieldStateHolder(false,
+    val userName = InputTextFieldStateHolder(application,
+                                            false,
                                             application.getString(R.string.enter_username),
                                             application.getString(R.string.username_))
 
 
-    val firstName = InputTextFieldStateHolder(false,
+    val firstName = InputTextFieldStateHolder(
+        application,
+        false,
         application.getString(R.string.example_firstname),
         application.getString(R.string.firstname)
     )
-    val lastName = InputTextFieldStateHolder(false,
+    val lastName = InputTextFieldStateHolder(application,
+        false,
         application.getString(R.string.example_lastname),
         application.getString(R.string.lastname)
     )
-    val password = InputTextFieldStateHolder(true,
+    val password = InputTextFieldStateHolder(
+        application,
+        true,
         application.getString(R.string.enter_password),
             application.getString(R.string.password)
     )
