@@ -1,14 +1,20 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.ui.components
 
 import InputTextFieldStateHolder
-import android.app.Application
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
 
@@ -22,7 +28,11 @@ fun SignUp(signUp: () -> Unit,
 ) {
 
     val ctx = LocalContext.current
-    return Column() {
+    val scrollState = rememberScrollState()
+    return Column(
+        modifier = Modifier.fillMaxWidth().verticalScroll(scrollState).padding(top = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         TextField(userName.textFieldValue,
             onValueChange = {it -> userName.updateTextField(it) },
             label = {Text(userName.labelText)},

@@ -1,22 +1,24 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.ui.components
 
 import InputTextFieldStateHolder
-import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
-
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
 
 
 @Composable
@@ -24,8 +26,13 @@ fun SignInComponent(signIn: () -> Unit,
                     userName: InputTextFieldStateHolder,
                     password: InputTextFieldStateHolder) {
     val ctx = LocalContext.current
+    val scrollState = rememberScrollState()
 
-    return Column () {
+    return Column (
+        modifier = Modifier.fillMaxWidth().verticalScroll(scrollState),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
                 OutlinedTextField(userName.textFieldValue,
                     onValueChange = {it -> userName.updateTextField(it) },
                     label = {Text(userName.labelText)},

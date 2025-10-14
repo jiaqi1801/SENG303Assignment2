@@ -16,7 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +25,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignUpViewModel
-import nz.ac.canterbury.seng303.seng303_assignment_2.R
 
 
 enum class SignInPageTabs {
@@ -47,7 +47,7 @@ fun SignInPage(
     navController: NavController,
     snackbarHostState: SnackbarHostState
 ) {
-    var selectedTab by remember { mutableStateOf(SignInPageTabs.SIGNIN_PAGE) }
+    var selectedTab by rememberSaveable { mutableStateOf(SignInPageTabs.SIGNIN_PAGE) }
 
     val context = LocalContext.current
     val signInExtras = MutableCreationExtras().apply {
