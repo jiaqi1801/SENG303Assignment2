@@ -24,15 +24,23 @@ class UserProfileViewModel(
     private val state = MutableStateFlow(UserProfileState())
     val uiState = state.asStateFlow()
     fun loadUserProfile(userId: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val user = userRepository.getUserById(userId)
-            val leaderboardRank = 1
-            val description = user?.description ?: ""
-
+        if (userId == -1) {
             state.value = UserProfileState(
-                user = user,
-                leaderboardRank = leaderboardRank
+                user = null,
+                leaderboardRank = 0,
+                description = ""
             )
+        } else {
+            viewModelScope.launch(Dispatchers.IO) {
+                val user = userRepository.getUserById(userId)
+                val leaderboardRank = 1
+                val description = user?.description ?: ""
+
+                state.value = UserProfileState(
+                    user = user,
+                    leaderboardRank = leaderboardRank
+                )
+            }
         }
     }
 

@@ -12,16 +12,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
-import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.NotificationHelper
 import java.util.Calendar
 
 class SocialLeaderboardViewModel(
-    private val userDao: UserDao,
     private val friendDao: FriendDao,
     private val context: Context,
-    val currentUserId: Int
 ) : ViewModel() {
     private val _timeLeft = MutableStateFlow("")
     val timeLeft: StateFlow<String> = _timeLeft
@@ -32,13 +29,10 @@ class SocialLeaderboardViewModel(
     private val _userRank = MutableStateFlow<Int>(-1)
     val userRank: StateFlow<Int> = _userRank
 
-    val currentUser: User?
-        get() = _leaderboardList.value.find { it.uid == currentUserId }
-
     // call this function when add new friends or update distance, and also when leaderboard resets
-    fun updateLeaderboard() {
+    fun updateLeaderboard(userId: Int) {
         viewModelScope.launch {
-            val leaderboard = friendDao.getFriendsByUserId(currentUserId).sortedByDescending { it.distance }
+            val leaderboard = friendDao.getFriendsByUserId(userId).sortedByDescending { it.distance }
             _leaderboardList.value = leaderboard
         }
     }
@@ -90,15 +84,12 @@ class SocialLeaderboardViewModel(
     }
     companion object {
         val CONTEXT = object : CreationExtras.Key<Context> {}
-        val CURRENT_USER_ID = object : CreationExtras.Key<Int> {}
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val context = this[CONTEXT]!!
-                val currentUserId = this[CURRENT_USER_ID]!!
-                val userDao = AppDatabase.getInstance(context).userDao()
                 val friendDao = AppDatabase.getInstance(context).friendDao()
-                SocialLeaderboardViewModel(userDao, friendDao, context, currentUserId)
+                SocialLeaderboardViewModel(friendDao, context)
             }
         }
     }

@@ -25,9 +25,9 @@ class UserSessionManager(private val context: Context) {
         return prefs.getString(KEY_TOKEN, null)
     }
 
-    fun getUserId(): Int? {
+    fun getUserId(): Int {
         val id = prefs.getInt(KEY_USER_ID, -1)
-        return if (id != -1) id else null
+        return id
     }
 
     fun clearSession() {

@@ -23,13 +23,13 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SocialLeaderboardViewModel
 
 @Composable
 fun SocialLeaderboardScreen(
-    navController: NavController,
     socialLeaderboardViewModel: SocialLeaderboardViewModel,
-    currentUserId: Int?
+    userSessionManager: UserSessionManager
 ) {
     val context = LocalContext.current
     val db = AppDatabase.Companion.getInstance(context)
@@ -37,8 +37,11 @@ fun SocialLeaderboardScreen(
     val users by userDao.getLeaderboard().collectAsState(initial = emptyList())
     val usersOnLeaderboardList by socialLeaderboardViewModel.leaderboardList.collectAsState(initial = emptyList()) // check on this, change to users if not working
     val timeleft by socialLeaderboardViewModel.timeLeft.collectAsState()
+    var currentUserId = userSessionManager.getUserId()
 
     LaunchedEffect(Unit) {
+        currentUserId = userSessionManager.getUserId()
+        socialLeaderboardViewModel.updateLeaderboard(currentUserId)
         socialLeaderboardViewModel.checkLeaderboard(currentUserId)
         socialLeaderboardViewModel.startCountdownToMidnight()
     }

@@ -102,12 +102,13 @@ class MainActivity : ComponentActivity() {
                     set(SettingsViewModel.USER_REPOSITORY, userRepository)
                 }
             )
+            val userSessionManager = UserSessionManager(this)
             Seng303assignment2Theme(settingsViewModel.isDarkMode) {
                 val context = LocalContext.current
                 val navController = rememberNavController()
                 val currentUserId by remember {
                     mutableIntStateOf(
-                        UserSessionManager(context).getUserId() ?: -1
+                        UserSessionManager(context).getUserId()
                     )
                 }
                 val snackbarHostState = remember { SnackbarHostState() }
@@ -124,7 +125,6 @@ class MainActivity : ComponentActivity() {
                     factory = SocialLeaderboardViewModel.Factory,
                     extras = MutableCreationExtras().apply {
                         set(SocialLeaderboardViewModel.CONTEXT, context)
-                        set(SocialLeaderboardViewModel.CURRENT_USER_ID, 1) // have not set yet
                     }
                 )
 
@@ -184,17 +184,15 @@ class MainActivity : ComponentActivity() {
                             }
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(
-                                    navController,
                                     socialLeaderboardViewModel,
-                                    currentUserId
+                                    userSessionManager
                                 )
                             }
                             composable("UserProfile") {
-                                userProfileViewModel.loadUserProfile(currentUserId)
                                 UserProfile(
                                     navController,
                                     userProfileViewModel,
-                                    currentUserId
+                                    userSessionManager
                                 )
                             }
                             composable("SignIn") {
