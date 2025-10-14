@@ -214,6 +214,7 @@ fun Settings(
         Button(
             onClick = {
                 UserSessionManager(ctx).clearSession()
+                settingsViewModel.logout()
                 navController.navigate("SignIn")
             },
             modifier = Modifier.align(Alignment.CenterHorizontally)

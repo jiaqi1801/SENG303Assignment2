@@ -42,6 +42,12 @@ class SettingsViewModel(
         _selectedPacman.update { pacman }
     }
 
+    fun logout() {
+        _selectedPacman.update { Pacman.defaultPacman() }
+        _selectedColour.update { FoodColours.PINK }
+        updateIsDarkMode(false)
+    }
+
     fun selectColour(colour: Color) {
         _selectedColour.update { colour }
     }
