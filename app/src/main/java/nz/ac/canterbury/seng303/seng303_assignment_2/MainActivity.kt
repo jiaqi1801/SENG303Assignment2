@@ -93,8 +93,9 @@ class MainActivity : ComponentActivity() {
             val appDatabase = AppDatabase.getInstance(applicationContext)
 
             val userDao = appDatabase.userDao()
+            val friendDao = appDatabase.friendDao()
 
-            val userRepository = UserRepository(Dispatchers.IO, userDao)
+            val userRepository = UserRepository(Dispatchers.IO, userDao, friendDao)
 
             val settingsViewModel: SettingsViewModel = viewModel(
                 factory = SettingsViewModel.Factory,

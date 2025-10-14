@@ -26,8 +26,8 @@ class SocialLeaderboardViewModel(
     private val _leaderboardList = MutableStateFlow<List<User>>(emptyList())
     val leaderboardList: StateFlow<List<User>> = _leaderboardList
 
-    private val _userRank = MutableStateFlow<Int>(-1)
-    val userRank: StateFlow<Int> = _userRank
+//    private val _userRank = MutableStateFlow<Int>(-1)
+//    val userRank: StateFlow<Int> = _userRank
 
     // call this function when add new friends or update distance, and also when leaderboard resets
     fun updateLeaderboard(userId: Int) {
@@ -43,7 +43,7 @@ class SocialLeaderboardViewModel(
 
             val userCurrentIndexOnLeaderboard = leaderboard.indexOfFirst { it.uid == currentUserId }
 
-            _userRank.value = userCurrentIndexOnLeaderboard + 1
+//            _userRank.value = userCurrentIndexOnLeaderboard + 1
 
             if (userCurrentIndexOnLeaderboard > 0) { // if user is not the first
                 val friendAbove = leaderboard[userCurrentIndexOnLeaderboard - 1]

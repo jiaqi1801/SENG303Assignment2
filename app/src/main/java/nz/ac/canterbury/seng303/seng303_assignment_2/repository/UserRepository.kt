@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng303.seng303_assignment_2.repository
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.withContext
+import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserPreferences
@@ -17,7 +18,8 @@ import kotlin.uuid.Uuid
 
 class UserRepository(
     private val defaultContext: CoroutineContext,
-    private val userDao: UserDao
+    private val userDao: UserDao,
+    private val friendDao: FriendDao
 ) {
     suspend fun validateHashedPassword(userName: String, plainTextPassword: String): Boolean {
         return withContext(coroutineContext) {
@@ -66,6 +68,11 @@ class UserRepository(
         return newUser
     }
 
+    suspend fun getUserRank(userId: Int): Int {
+        val leaderboard = friendDao.getFriendsByUserId(userId).sortedByDescending { it.distance }
+        val rank = leaderboard.indexOfFirst { it.uid == userId } + 1
+        return if (rank > 0) rank else -1
+    }
 
     suspend fun getUserByUserName(username: String): User {
         return withContext(defaultContext) {
