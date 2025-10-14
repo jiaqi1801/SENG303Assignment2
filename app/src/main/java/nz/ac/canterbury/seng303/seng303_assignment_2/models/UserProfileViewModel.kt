@@ -44,6 +44,13 @@ class UserProfileViewModel(
         }
     }
 
+    fun getUserRank(userId: Int, onResult: (Int) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val rank = userRepository.getUserRank(userId)
+            onResult(rank)
+        }
+    }
+
     companion object {
         val USER_REPOSITORY = object : CreationExtras.Key<UserRepository> {}
         val Factory: ViewModelProvider.Factory = viewModelFactory {

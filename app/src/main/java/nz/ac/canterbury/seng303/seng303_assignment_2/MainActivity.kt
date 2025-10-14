@@ -204,7 +204,6 @@ class MainActivity : ComponentActivity() {
                                                 )
                                             }
                                         }
-
                                         else -> ""
                                     }
                                 }
@@ -253,8 +252,9 @@ class MainActivity : ComponentActivity() {
                             }
                             composable("UserProfile") {
                                 UserProfile(
-                                    navController,
                                     userProfileViewModel,
+                                    friendViewModel,
+                                    settingsViewModel,
                                     userSessionManager
                                 )
                             }
