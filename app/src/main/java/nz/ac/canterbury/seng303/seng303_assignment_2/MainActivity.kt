@@ -206,7 +206,7 @@ class MainActivity : ComponentActivity() {
                                     )
                             }
                             composable("Settings") {
-                                Settings(settingsViewModel, navController, currentUserId)
+                                Settings(settingsViewModel, navController, userSessionManager)
                             }
                             composable("GamePlay") {
                                 GamePlay(
