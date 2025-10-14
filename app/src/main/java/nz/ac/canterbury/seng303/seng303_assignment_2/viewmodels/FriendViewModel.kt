@@ -102,6 +102,14 @@ class FriendViewModel(private val userDao: UserDao, private val friendDao: Frien
         _incomingRequests.value = emptyList()
     }
 
+    fun loadFriendsRankedByDistance(currentUserId: Int) {
+        viewModelScope.launch {
+            val friendsList = friendDao.getFriendsByUserId(currentUserId)
+            _friends.value = friendsList.sortedByDescending { it.distance }
+        }
+    }
+
+
     companion object {
         val CONTEXT = object : CreationExtras.Key<android.content.Context> {}
 

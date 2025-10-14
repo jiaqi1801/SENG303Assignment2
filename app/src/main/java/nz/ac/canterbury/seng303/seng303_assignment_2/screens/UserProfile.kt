@@ -33,22 +33,26 @@ import androidx.navigation.NavController
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserProfileViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
+import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
+import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserProfile(
     navController: NavController,
     viewModel: UserProfileViewModel,
+    friendViewModel: FriendViewModel,
     userSessionManager: UserSessionManager
 ) {
 
-    LaunchedEffect(Unit) {
-        val userId = userSessionManager.getUserId()
-        viewModel.loadUserProfile(userId)
-    }
-
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
+    val userId = userSessionManager.getUserId()
+    val friends by friendViewModel.friends.collectAsStateWithLifecycle()
+    LaunchedEffect(userId) {
+        viewModel.loadUserProfile(userId)
+        friendViewModel.loadFriendsRankedByDistance(userId)
+    }
     val scrollState = rememberScrollState()
 
 
@@ -64,10 +68,7 @@ fun UserProfile(
                 distance = user.distance,
                 leaderboardRank = uiState.leaderboardRank
             )
-
-            FriendsCard(
-                friends = listOf("Alice", "Bob", "Charlie")
-            )
+            FriendsCard(friends = friends)
         }
     }
 }
@@ -150,7 +151,7 @@ fun UserCard(
 }
 
 @Composable
-fun FriendsCard(friends: List<String>) {
+fun FriendsCard(friends: List<User>) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -178,12 +179,24 @@ fun FriendsCard(friends: List<String>) {
             if (friends.isEmpty()) {
                 Text(ctx.getString(R.string.no_friends), color = Color.Gray)
             } else {
-                friends.forEach { friendName ->
-                    Text(friendName, style = MaterialTheme.typography.bodyMedium)
+                friends.forEachIndexed { index, friend ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "${index + 1}. ${friend.firstName} ${friend.lastName}",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            text = "${friend.distance} km",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                    }
                 }
             }
         }
     }
 }
-
-

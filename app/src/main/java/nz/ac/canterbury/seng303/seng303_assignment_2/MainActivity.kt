@@ -254,6 +254,7 @@ class MainActivity : ComponentActivity() {
                                 UserProfile(
                                     navController,
                                     userProfileViewModel,
+                                    friendViewModel,
                                     userSessionManager
                                 )
                             }
