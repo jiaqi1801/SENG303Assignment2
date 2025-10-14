@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
@@ -24,7 +25,8 @@ class SettingsViewModel(
     val userRepository: UserRepository
 ) : ViewModel() {
 
-    private var lastLoadedUser: Int? = null
+    var lastLoadedUser by mutableIntStateOf(-1)
+        private set
     private val _selectedPacman = MutableStateFlow(Pacman.defaultPacman())
     val selectedPacman: StateFlow<Pacman> = _selectedPacman
     private val _selectedColour = MutableStateFlow(FoodColours.PINK)

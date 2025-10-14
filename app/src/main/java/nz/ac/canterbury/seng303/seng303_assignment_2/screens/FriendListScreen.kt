@@ -17,12 +17,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,12 +31,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -67,65 +62,43 @@ fun FriendListScreen(
         friendViewModel.loadFriends(currentUserId)
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = ctx.getString(R.string.friends),
-                            color = Color.White,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary
+    LazyColumn {
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp, max = 200.dp)
+            ) {
+                SimpleSearchBar(
+                    textFieldState = textFieldState,
+                    onSearch = { queryId ->
+                        friendViewModel.searchUsers(queryId, currentUserId)
+                    },
+                    searchResults = searchResults,
+                    friendViewModel = friendViewModel,
+                    currentUserId = currentUserId,
+                    ctx = ctx
                 )
-            )
-        },
-        content = { innerPadding ->
-            LazyColumn {
-                item {
-                    Column(
-                        modifier = Modifier
-                            .padding(innerPadding)
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp, max = 200.dp)
-                    ) {
-                        SimpleSearchBar(
-                            textFieldState = textFieldState,
-                            onSearch = { queryId ->
-                                friendViewModel.searchUsers(queryId, currentUserId)
-                            },
-                            searchResults = searchResults,
-                            friendViewModel = friendViewModel,
-                            currentUserId = currentUserId,
-                            ctx = ctx
-                        )
-                    }
-                }
-
-                items (
-                    items = friends.sortedByDescending { it.uid }
-                ) { friend ->
-                    FriendItem(friend)
-                    HorizontalDivider()
-                }
-
-                item {
-                    IncomingRequestsSection(
-                        friendViewModel = friendViewModel,
-                        currentUserId = currentUserId,
-                        ctx = ctx
-                    )
-                }
             }
         }
-    )
+
+        items(
+            items = friends.sortedByDescending { it.uid }
+        ) { friend ->
+            FriendItem(friend)
+            HorizontalDivider()
+        }
+
+        item {
+            IncomingRequestsSection(
+                friendViewModel = friendViewModel,
+                currentUserId = currentUserId,
+                ctx = ctx
+            )
+        }
+
+
+    }
 }
 
 @Composable

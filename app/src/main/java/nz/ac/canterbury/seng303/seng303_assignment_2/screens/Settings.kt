@@ -47,16 +47,11 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SettingsViewMode
 fun Settings(
     settingsViewModel: SettingsViewModel,
     navController: NavController,
-    userSessionManager: UserSessionManager
+    userSessionManager: UserSessionManager,
+    currentUserId: Int
 ) {
 
     val ctx = LocalContext.current
-    var userId: Int? = null
-
-    LaunchedEffect(Unit) {
-        userId = userSessionManager.getUserId()
-        settingsViewModel.getPreferences(userId)
-    }
 
     val selectedPacman by settingsViewModel.selectedPacman.collectAsStateWithLifecycle()
     val selectedColor by settingsViewModel.selectedColour.collectAsStateWithLifecycle()
@@ -72,16 +67,10 @@ fun Settings(
                 .align(Alignment.CenterHorizontally)
                 .padding(16.dp)
         ) {
-            Text(
-                text = ctx.getString(R.string.settings_page) ,
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Switch(
+                settingsViewModel.isDarkMode,
+                onCheckedChange = { it -> settingsViewModel.updateIsDarkMode(it) })
         }
-
-
-        Switch(
-            settingsViewModel.isDarkMode,
-            onCheckedChange = { it -> settingsViewModel.updateIsDarkMode(it) })
 
         HorizontalDivider()
 
@@ -185,15 +174,14 @@ fun Settings(
         ) {
             Button(
                 onClick = {
-                    if (userId != null) {
-                        settingsViewModel.savePreferences(userId)
+                    if (currentUserId != -1) {
+                        settingsViewModel.savePreferences(currentUserId)
                     }
                     Toast.makeText(
                         ctx,
                         ctx.getString(R.string.save_settings_success),
                         Toast.LENGTH_SHORT
-                    )
-                        .show()
+                    ).show()
                     navController.navigate("UserProfile")
 
                 },
