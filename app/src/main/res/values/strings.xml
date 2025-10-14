@@ -16,6 +16,9 @@
     <string name="remove_friend">Remove Friend</string>
     <string name="username">Username: %1$s</string>
     <string name="logout">Logout</string>
+    <string name="welcome_to_walkman">Welcome to Walkman</string>
+    <string name="signin">Sign-in</string>
+    <string name="signup">Sign-up</string>
 
 
     <!--    Pacman names    -->
@@ -27,6 +30,18 @@
     <string name="leaderboard_update">Leaderboard Update</string>
     <string name="just_passed_you">%1$s %2$s just passed you on the leaderboard!</string>
     <string name="time_left">%1$02d:%2$02d:%3$02d</string>
+
+    <string name="username_">Username</string>
+    <string name="enter_username">Enter a username</string>
+    <string name="firstname">Firstname</string>
+    <string name="example_firstname">James</string>
+    <string name="lastname">Lastname</string>
+    <string name="example_lastname">Blogs</string>
+    <string name="password">Password</string>
+    <string name="enter_password">Enter a password</string>
+    <string name="user_login_not_found">User login could not be found.</string>
+    <string name="username_already_exists">Username already exists</string>
+    <string name="user_password_not_found">The user/password combination could not be found.</string>
 
 
 

@@ -1,14 +1,12 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.ui.components
 
 import InputTextFieldStateHolder
-import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.InputTextFieldState
 
 
@@ -64,19 +62,5 @@ fun SignUp(signUp: () -> Unit,
                     )
         )
     }
-}
-
-@Preview(showBackground = true, widthDp = 400, heightDp = 800)
-@Composable
-fun SignUpComponentPreview() {
-    val testUsername = InputTextFieldStateHolder(false, "abc123", "Username")
-    val testPassword = InputTextFieldStateHolder(true, "****", "Password")
-    val testFirstname = InputTextFieldStateHolder(false, "Joe", "First name")
-    val testLastname = InputTextFieldStateHolder(false, "Blogs", "Lastname")
-    SignUp({Log.i("TODO", "TODO")},
-                        testUsername,
-                        testPassword,
-                        testFirstname,
-                        testLastname)
 }
 

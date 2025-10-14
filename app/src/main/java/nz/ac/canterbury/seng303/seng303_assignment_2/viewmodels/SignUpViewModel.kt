@@ -11,6 +11,7 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 
 class SignUpViewModel(private val application: Application,
                       private val userRepository: UserRepository,
@@ -19,21 +20,21 @@ class SignUpViewModel(private val application: Application,
 ) : ViewModel() {
 
     val userName = InputTextFieldStateHolder(false,
-                                            "abc123",
-                                            "Username")
+                                            application.getString(R.string.enter_username),
+                                            application.getString(R.string.username_))
 
 
     val firstName = InputTextFieldStateHolder(false,
-        "James",
-        "Firstname"
+        application.getString(R.string.example_firstname),
+        application.getString(R.string.firstname)
     )
     val lastName = InputTextFieldStateHolder(false,
-        "Blogs",
-        "Lastname"
+        application.getString(R.string.example_lastname),
+        application.getString(R.string.lastname)
     )
     val password = InputTextFieldStateHolder(true,
-            "********",
-            "Password"
+        application.getString(R.string.enter_password),
+            application.getString(R.string.password)
     )
 
 
@@ -59,10 +60,10 @@ class SignUpViewModel(private val application: Application,
                     navController.navigate("UserProfile")
                     resetViewModelState()
                 } else {
-                    snackbarHostState.showSnackbar("User login could not be found.")
+                    snackbarHostState.showSnackbar(application.getString(R.string.user_login_not_found))
                 }
             } catch (e: Exception) {
-                if (e.message?.contains("Username already exists") == true) {
+                if (e.message?.contains(application.getString(R.string.username_already_exists)) == true) {
 
                 }
             }
