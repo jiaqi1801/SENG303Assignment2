@@ -19,8 +19,8 @@ interface UserDao {
     @Query("SELECT * FROM user WHERE uid IN (:userIds)")
     fun loadAllByIds(userIds: IntArray): List<User>
 
-    @Query("SELECT * FROM user WHERE uid = :userId")
-    suspend fun searchByUserId(userId: Int): List<User>
+    @Query("SELECT * FROM user WHERE username LIKE :username")
+    suspend fun searchByUserName(username: String): List<User>
 
     @Query("SELECT COUNT(*) FROM user WHERE username = :username")
     suspend fun isUsernameTaken(username: String): Int

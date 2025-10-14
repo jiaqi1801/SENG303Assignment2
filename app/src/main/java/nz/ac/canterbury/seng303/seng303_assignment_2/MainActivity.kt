@@ -180,7 +180,7 @@ class MainActivity : ComponentActivity() {
                     Box(modifier = Modifier.padding(innerPadding)) {
                         NavHost(navController = navController, startDestination = "SignIn") {
                             composable("FriendList") {
-                                FriendListScreen(navController, currentUserId, friendViewModel)
+                                FriendListScreen(currentUserId, friendViewModel)
                             }
                             composable("Leaderboard") {
                                 SocialLeaderboardScreen(
@@ -215,13 +215,6 @@ class MainActivity : ComponentActivity() {
                                     gamePlayViewModel,
                                     settingsViewModel,
                                     currentUserId
-                                )
-                            }
-                            composable("FriendList") {
-                                FriendListScreen(
-                                    navController,
-                                    4,
-                                    friendViewModel
                                 )
                             }
                         }

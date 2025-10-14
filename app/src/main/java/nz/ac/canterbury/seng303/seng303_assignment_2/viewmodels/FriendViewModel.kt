@@ -13,7 +13,6 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
-import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.SignInViewModel
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 
 class FriendViewModel(private val userDao: UserDao, private val friendDao: FriendDao) : ViewModel() {
@@ -22,9 +21,9 @@ class FriendViewModel(private val userDao: UserDao, private val friendDao: Frien
     private val _friends = MutableStateFlow<List<User>>(emptyList())
     val friends: StateFlow<List<User>> = _friends
 
-    fun searchUsers(query: Int, currentUserId: Int) {
+    fun searchUsers(query: String, currentUserId: Int) {
         viewModelScope.launch {
-            val results = userDao.searchByUserId(query)
+            val results = userDao.searchByUserName("%$query%")
                 .filter { it.uid != currentUserId }
             _searchResults.value = results
         }

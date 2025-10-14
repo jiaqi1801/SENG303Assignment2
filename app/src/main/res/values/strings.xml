@@ -8,8 +8,16 @@
     <string name="points">Points: %1$d</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
+    <string name="friends">Friends</string>
+    <string name="search_by_username">Search By Username</string>
+    <string name="send_friend_request">Send Friend Request</string>
+    <string name="unsend_friend_request">Unsend Friend Request</string>
+    <string name="accept_friend_request">Accept Friend Request</string>
+    <string name="remove_friend">Remove Friend</string>
+    <string name="username">Username: %1$s</string>
 
-<!--    Pacman names    -->
+
+    <!--    Pacman names    -->
     <string name="original_pacman">Original Pacman</string>
     <string name="pacman_ghost">Pacman Ghost</string>
     <string name="girl_pacman">Girl Pacman</string>

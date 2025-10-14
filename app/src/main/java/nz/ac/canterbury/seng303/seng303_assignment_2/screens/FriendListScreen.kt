@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng303.seng303_assignment_2.screens
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,39 +36,32 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.Friend
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.viewmodels.FriendViewModel
 
+
 @Composable
 fun FriendListScreen(
-    navController: NavController,
     currentUserId: Int,
     friendViewModel: FriendViewModel
 ) {
     val textFieldState = rememberTextFieldState()
     val searchResults by friendViewModel.searchResults.collectAsState()
 
-    val context = LocalContext.current
-    val db = AppDatabase.Companion.getInstance(context)
-    val friendDao = db.friendDao()
-    // var friends by remember { mutableStateOf<List<User>>(emptyList()) }
+    val ctx = LocalContext.current
     val friends by friendViewModel.friends.collectAsState()
 
 
-    LaunchedEffect(currentUserId) {
-        delay(200)
-        friendViewModel.loadFriends(currentUserId)
-    }
+    friendViewModel.loadFriends(currentUserId)
 
     LazyColumn {
         item {
             Text(
-                text = "Friends",
+                text = ctx.getString(R.string.friends),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(16.dp),
             )
@@ -87,7 +81,8 @@ fun FriendListScreen(
                     },
                     searchResults = searchResults,
                     friendViewModel = friendViewModel,
-                    currentUserId = currentUserId
+                    currentUserId = currentUserId,
+                    ctx = ctx
                 )
             }
         }
@@ -95,7 +90,7 @@ fun FriendListScreen(
         items (
             items = friends.sortedByDescending { it.uid }
         ) { friend ->
-            FriendItem(navController, friend)
+            FriendItem(friend)
             HorizontalDivider()
         }
     }
@@ -103,7 +98,6 @@ fun FriendListScreen(
 
 @Composable
 fun FriendItem(
-    navController: NavController,
     friend: User
 ) {
     Row(
@@ -137,16 +131,16 @@ fun FriendItem(
 @Composable
 fun SimpleSearchBar(
     textFieldState: TextFieldState,
-    onSearch: (Int) -> Unit,
+    onSearch: (String) -> Unit,
     searchResults: List<User>,
     friendViewModel: FriendViewModel,
     currentUserId: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    ctx: Context
 ) {
     // Controls expansion state of the search bar
     var expanded by rememberSaveable { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     Box(
         modifier
@@ -162,15 +156,15 @@ fun SimpleSearchBar(
                     query = textFieldState.text.toString(),
                     onQueryChange = { textFieldState.edit { replace(0, length, it) } },
                     onSearch = {
-                        val input = textFieldState.text.toString().toIntOrNull()
-                        if (input != null) {
+                        val input = textFieldState.text.toString().trim()
+                        if (!input.isEmpty()) {
                             onSearch(input)
                             expanded = false
                         }
                     },
                     expanded = expanded,
                     onExpandedChange = { expanded = it },
-                    placeholder = { Text("Search User to Add") },
+                    placeholder = { Text(ctx.getString(R.string.search_by_username)) },
                 )
             },
             expanded = expanded,
@@ -189,30 +183,30 @@ fun SimpleSearchBar(
 
                     ListItem(
                         headlineContent = { Text("${result.firstName} ${result.lastName}") },
-                        supportingContent = { Text("ID: ${result.uid}") },
+                        supportingContent = { Text(ctx.getString(R.string.username, result.userName)) },
                         trailingContent = {
                             val label: String
 
                             if (friendStatus == null || friendStatus!!.status == 0) {
-                                label = "Send Friend Request"
+                                label = ctx.getString(R.string.send_friend_request)
                             } else if (friendStatus!!.status == 1 && friendStatus!!.senderId == currentUserId) {
-                                label = "Unsend Friend Request"
+                                label = ctx.getString(R.string.unsend_friend_request)
                             } else if (friendStatus!!.status == 1 && friendStatus!!.senderId != currentUserId) {
-                                label = "Accept Friend Request"
+                                label = ctx.getString(R.string.accept_friend_request)
                             } else if (friendStatus!!.status == 2) {
-                                label = "Remove Friend"
+                                label = ctx.getString(R.string.remove_friend)
                             } else {
-                                label = "Send Friend Request"
+                                label = ctx.getString(R.string.send_friend_request)
                             }
 
                             Button(onClick = {
-                                if (label == "Send Friend Request") {
+                                if (label == ctx.getString(R.string.send_friend_request)) {
                                     friendViewModel.sendFriendRequest(currentUserId, result.uid)
-                                } else if (label == "Unsend Friend Request") {
+                                } else if (label == ctx.getString(R.string.unsend_friend_request)) {
                                     friendViewModel.unsendFriendRequest(currentUserId, result.uid)
-                                } else if (label == "Accept Friend Request") {
+                                } else if (label == ctx.getString(R.string.accept_friend_request)) {
                                     friendViewModel.acceptFriendRequest(currentUserId, result.uid)
-                                } else if (label == "Remove Friend") {
+                                } else if (label == ctx.getString(R.string.remove_friend)) {
                                     friendViewModel.removeFriend(currentUserId, result.uid)
                                 }
 
