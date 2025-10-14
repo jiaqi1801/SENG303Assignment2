@@ -39,14 +39,6 @@ class SignInViewModel(
         password.reset()
     }
 
-    private fun checkPasswordValidity(password: String): Boolean {
-        val containUpperCase = password.any { it.isUpperCase() }
-        val containLowerCase = password.any { it.isLowerCase() }
-        val containNumber = password.any { it.isDigit() }
-        val length = password.length >= 6
-        return containNumber && containLowerCase && containUpperCase && length
-    }
-
 
     fun signIn() {
         viewModelScope.launch(Dispatchers.Main) {
