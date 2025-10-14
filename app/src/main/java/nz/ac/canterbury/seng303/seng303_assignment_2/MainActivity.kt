@@ -145,7 +145,6 @@ class MainActivity : ComponentActivity() {
 
                 LaunchedEffect(Unit) {
                     loadSampleData(userRepository)
-                    settingsViewModel.getPreferences(currentUserId)
                 }
 
                 Scaffold(
@@ -204,6 +203,10 @@ class MainActivity : ComponentActivity() {
                                     navController,
                                     snackbarHostState
                                     )
+                                userProfileViewModel.loadUserProfile(currentUserId)
+                                settingsViewModel.getPreferences(currentUserId)
+
+
                             }
                             composable("Settings") {
                                 Settings(settingsViewModel, navController, userSessionManager)

@@ -102,14 +102,18 @@ class UserRepository(
     }
 
     suspend fun getPreferences(userId: Int): UserPreferences? {
-        return userDao.getPreferencesByUser(userId)
+        return withContext(defaultContext) {
+            userDao.getPreferencesByUser(userId)
+        }
     }
 
     suspend fun updatePreferences(userId: Int, preferences: UserPreferences) {
-        val user = userDao.getUserByUserId(userId)
-        if (user != null) {
-            val updatedUser = user.copy(preferences = preferences)
-            userDao.updateUser(updatedUser)
+        withContext(defaultContext) {
+            val user = userDao.getUserByUserId(userId)
+            if (user != null) {
+                val updatedUser = user.copy(preferences = preferences)
+                userDao.updateUser(updatedUser)
+            }
         }
     }
 }
