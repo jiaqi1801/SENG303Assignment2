@@ -59,7 +59,7 @@ interface UserDao {
     suspend fun updatePoints(userId: Int, points: Int)
 
     @Query("SELECT * FROM user ORDER BY distance DESC")
-    fun getLeaderboard(): Flow<List<User>>
+    suspend fun getLeaderboard(): List<User>
 
     @Query("UPDATE User SET distance = 0")
     suspend fun resetAllDistances()

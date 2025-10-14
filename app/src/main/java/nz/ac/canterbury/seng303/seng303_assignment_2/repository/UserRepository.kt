@@ -69,7 +69,7 @@ class UserRepository(
     }
 
     suspend fun getUserRank(userId: Int): Int {
-        val leaderboard = friendDao.getFriendsByUserId(userId).sortedByDescending { it.distance }
+        val leaderboard = userDao.getLeaderboard()
         val rank = leaderboard.indexOfFirst { it.uid == userId } + 1
         return if (rank > 0) rank else -1
     }

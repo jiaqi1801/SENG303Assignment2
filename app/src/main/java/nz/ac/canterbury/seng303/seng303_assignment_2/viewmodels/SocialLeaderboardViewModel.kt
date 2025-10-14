@@ -13,12 +13,14 @@ import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.AppDatabase
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
 import nz.ac.canterbury.seng303.seng303_assignment_2.dao.FriendDao
+import nz.ac.canterbury.seng303.seng303_assignment_2.dao.UserDao
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.User
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.NotificationHelper
 import java.util.Calendar
 
 class SocialLeaderboardViewModel(
     private val friendDao: FriendDao,
+    private val userDao: UserDao,
     private val context: Context,
 ) : ViewModel() {
     private val _timeLeft = MutableStateFlow("")
@@ -33,7 +35,7 @@ class SocialLeaderboardViewModel(
     // call this function when add new friends or update distance, and also when leaderboard resets
     fun updateLeaderboard(userId: Int) {
         viewModelScope.launch {
-            val leaderboard = friendDao.getFriendsByUserId(userId).sortedByDescending { it.distance }
+            val leaderboard = userDao.getLeaderboard()
             _leaderboardList.value = leaderboard
         }
     }
@@ -90,7 +92,8 @@ class SocialLeaderboardViewModel(
             initializer {
                 val context = this[CONTEXT]!!
                 val friendDao = AppDatabase.getInstance(context).friendDao()
-                SocialLeaderboardViewModel(friendDao, context)
+                val userDao = AppDatabase.getInstance(context).userDao()
+                SocialLeaderboardViewModel(friendDao, userDao,  context)
             }
         }
     }

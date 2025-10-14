@@ -33,7 +33,7 @@ class UserProfileViewModel(
         } else {
             viewModelScope.launch(Dispatchers.IO) {
                 val user = userRepository.getUserById(userId)
-                val leaderboardRank = 1
+                val leaderboardRank = userRepository.getUserRank(userId)
                 val description = user?.description ?: ""
 
                 state.value = UserProfileState(

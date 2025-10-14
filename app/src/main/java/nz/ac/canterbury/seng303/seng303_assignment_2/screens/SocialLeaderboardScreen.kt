@@ -15,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,13 +37,14 @@ fun SocialLeaderboardScreen(
     val context = LocalContext.current
     val db = AppDatabase.Companion.getInstance(context)
     val userDao = db.userDao()
-    val users by userDao.getLeaderboard().collectAsState(initial = emptyList())
+    var users by remember { mutableStateOf<List<User>>(emptyList()) }
     val usersOnLeaderboardList by socialLeaderboardViewModel.leaderboardList.collectAsState(initial = emptyList()) // check on this, change to users if not working
     val timeleft by socialLeaderboardViewModel.timeLeft.collectAsState()
     var currentUserId = userSessionManager.getUserId()
 
     LaunchedEffect(Unit) {
         currentUserId = userSessionManager.getUserId()
+        users = userDao.getLeaderboard()
         socialLeaderboardViewModel.updateLeaderboard(currentUserId)
         socialLeaderboardViewModel.checkLeaderboard(currentUserId)
         socialLeaderboardViewModel.startCountdownToMidnight()
