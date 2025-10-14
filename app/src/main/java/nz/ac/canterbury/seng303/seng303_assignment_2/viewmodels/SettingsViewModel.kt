@@ -20,9 +20,11 @@ import nz.ac.canterbury.seng303.seng303_assignment_2.models.Pacman
 import nz.ac.canterbury.seng303.seng303_assignment_2.models.UserPreferences
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.R
+import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
 
 class SettingsViewModel(
-    val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val sessionManager: UserSessionManager
 ) : ViewModel() {
 
     var lastLoadedUser by mutableIntStateOf(-1)
@@ -68,21 +70,25 @@ class SettingsViewModel(
         }
     }
 
-    fun savePreferences(userId: Int) {
+    fun savePreferences() {
         viewModelScope.launch {
             val userPreferences = UserPreferences(selectedColour.value, selectedPacman.value)
-            userRepository.updatePreferences(userId, userPreferences)
+            userRepository.updatePreferences(sessionManager.getUserId(), userPreferences)
         }
     }
 
     companion object {
         val USER_REPOSITORY = object : CreationExtras.Key<UserRepository> {}
+        val SESSION = object : CreationExtras.Key<UserSessionManager> {}
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val userRepository = this[USER_REPOSITORY] as UserRepository
+                val sessionManager = this[SESSION] as UserSessionManager
+
                 SettingsViewModel(
-                    userRepository = userRepository
+                    userRepository = userRepository,
+                    sessionManager
                 )
             }
         }

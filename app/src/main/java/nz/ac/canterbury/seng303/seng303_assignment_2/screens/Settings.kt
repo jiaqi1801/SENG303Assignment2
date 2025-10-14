@@ -174,9 +174,7 @@ fun Settings(
         ) {
             Button(
                 onClick = {
-                    if (currentUserId != -1) {
-                        settingsViewModel.savePreferences(currentUserId)
-                    }
+                    settingsViewModel.savePreferences()
                     Toast.makeText(
                         ctx,
                         ctx.getString(R.string.save_settings_success),

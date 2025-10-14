@@ -105,6 +105,7 @@ class MainActivity : ComponentActivity() {
 
             val userDao = appDatabase.userDao()
             val friendDao = appDatabase.friendDao()
+            val userSessionManager = UserSessionManager(application)
 
             val userRepository = UserRepository(Dispatchers.IO, userDao, friendDao)
 
@@ -112,9 +113,9 @@ class MainActivity : ComponentActivity() {
                 factory = SettingsViewModel.Factory,
                 extras = MutableCreationExtras().apply {
                     set(SettingsViewModel.USER_REPOSITORY, userRepository)
+                    set(SettingsViewModel.SESSION, userSessionManager)
                 }
             )
-            val userSessionManager = UserSessionManager(this)
             Seng303assignment2Theme(settingsViewModel.isDarkMode) {
                 val context = LocalContext.current
                 val navController = rememberNavController()
