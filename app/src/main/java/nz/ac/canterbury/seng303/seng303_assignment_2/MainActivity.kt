@@ -152,28 +152,29 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                     bottomBar = {
-                        NavigationBar {
-                            val navItems = listOf(
-                                NavItem("Profile", Icons.Default.AccountCircle, "UserProfile"),
-                                NavItem("Game", Icons.Default.DirectionsRun, "GamePlay"),
-                                NavItem("Friends", Icons.Default.Group, "FriendList"),
-                                NavItem("Leaderboard", Icons.Default.Leaderboard, "Leaderboard")
-                            )
+                        val navBackStackEntry by navController.currentBackStackEntryAsState()
+                        val currentScreen = navBackStackEntry?.destination?.route
 
-                            val navBackStackEntry by navController.currentBackStackEntryAsState()
-                            val currentScreen = navBackStackEntry?.destination?.route
-
-                            for (i in navItems) {
-                                NavigationBarItem(
-                                    selected = currentScreen == i.route,
-                                    onClick = {
-                                        if (currentScreen != i.route) {
-                                            navController.navigate(i.route)
-                                        }
-                                    },
-                                    icon = { Icon(i.icon, contentDescription = i.label) },
-                                    label = { Text(i.label) }
+                        if (currentScreen != "SignIn") {
+                            NavigationBar {
+                                val navItems = listOf(
+                                    NavItem("Profile", Icons.Default.AccountCircle, "UserProfile"),
+                                    NavItem("Game", Icons.Default.DirectionsRun, "GamePlay"),
+                                    NavItem("Friends", Icons.Default.Group, "FriendList"),
+                                    NavItem("Leaderboard", Icons.Default.Leaderboard, "Leaderboard")
                                 )
+                                for (i in navItems) {
+                                    NavigationBarItem(
+                                        selected = currentScreen == i.route,
+                                        onClick = {
+                                            if (currentScreen != i.route) {
+                                                navController.navigate(i.route)
+                                            }
+                                        },
+                                        icon = { Icon(i.icon, contentDescription = i.label) },
+                                        label = { Text(i.label) }
+                                    )
+                                }
                             }
                         }
                     }

@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import nz.ac.canterbury.seng303.seng303_assignment_2.repository.UserRepository
 import nz.ac.canterbury.seng303.seng303_assignment_2.util.UserSessionManager
+import nz.ac.canterbury.seng303.seng303_assignment_2.R
 
 class SignInViewModel(
     private val application: Application,
@@ -20,11 +21,13 @@ class SignInViewModel(
     private val snackbarHostState: SnackbarHostState
 ) : ViewModel() {
 
-    val userName = InputTextFieldStateHolder(false,
-                                            "abc123",
-                                            "Username")
+    val userName = InputTextFieldStateHolder(
+        false,
+        application.getString(R.string.enter_username),
+        application.getString(R.string.username_)
+    )
 
-    val password = InputTextFieldStateHolder(true, "******", "Password")
+    val password = InputTextFieldStateHolder(true, application.getString(R.string.enter_password), application.getString(R.string.password))
 
     private fun resetViewModelState() {
         userName.reset()
@@ -32,9 +35,9 @@ class SignInViewModel(
     }
 
     private fun checkPasswordValidity(password: String): Boolean {
-        val containUpperCase = password.any {it.isUpperCase()}
-        val containLowerCase = password.any {it.isLowerCase()}
-        val containNumber = password.any {it.isDigit()}
+        val containUpperCase = password.any { it.isUpperCase() }
+        val containLowerCase = password.any { it.isLowerCase() }
+        val containNumber = password.any { it.isDigit() }
         val length = password.length >= 6
         return containNumber && containLowerCase && containUpperCase && length
     }
@@ -49,19 +52,20 @@ class SignInViewModel(
             if (userCredentialsValid) {
                 val userDetails = userRepository.getUserByUserName(userName.textFieldValue)
                 val session = UserSessionManager(application)
-                    session.clearSession()
-                    session.createSession(userDetails.uid)
+                session.clearSession()
+                session.createSession(userDetails.uid)
                 resetViewModelState()
                 navController.navigate("UserProfile")
             } else {
                 viewModelScope.launch {
-                    snackbarHostState.showSnackbar("The user/password combination could not be found.")
+                    snackbarHostState.showSnackbar(application.getString(R.string.user_password_not_found))
                 }
                 userName.resetAsInvalid()
                 password.resetAsInvalid()
             }
         }
     }
+
     companion object {
         val USER_REPOSITORY = object : CreationExtras.Key<UserRepository> {}
         val NAV_CONTROLLER = object : CreationExtras.Key<NavController> {}

@@ -46,11 +46,9 @@ fun UserProfile(
     viewModel: UserProfileViewModel,
     userSessionManager: UserSessionManager
 ) {
-    val ctx = LocalContext.current
 
     LaunchedEffect(Unit) {
         val userId = userSessionManager.getUserId()
-        Toast.makeText(ctx, "User id: $userId", Toast.LENGTH_SHORT).show()
         viewModel.loadUserProfile(userId)
     }
 
