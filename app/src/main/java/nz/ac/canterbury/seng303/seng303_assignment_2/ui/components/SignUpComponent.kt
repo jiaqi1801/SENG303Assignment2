@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -33,7 +34,7 @@ fun SignUp(signUp: () -> Unit,
         modifier = Modifier.fillMaxWidth().verticalScroll(scrollState).padding(top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        TextField(userName.textFieldValue,
+        OutlinedTextField(userName.textFieldValue,
             onValueChange = {it -> userName.updateTextField(it) },
             label = {Text(userName.labelText)},
             isError = userName.textFieldState == InputTextFieldState.INVALID,
@@ -42,7 +43,7 @@ fun SignUp(signUp: () -> Unit,
         )
 
 
-        TextField(firstName.textFieldValue,
+        OutlinedTextField(firstName.textFieldValue,
             onValueChange = {it -> firstName.updateTextField(it) },
             label = {Text(firstName.labelText)},
             isError = firstName.textFieldState == InputTextFieldState.INVALID,
@@ -50,7 +51,7 @@ fun SignUp(signUp: () -> Unit,
             placeholder = {Text(firstName.placeHolderText)}
         )
 
-        TextField(lastName.textFieldValue,
+        OutlinedTextField(lastName.textFieldValue,
             onValueChange = {it -> lastName.updateTextField(it) },
             label = {Text(lastName.labelText)},
             isError = lastName.textFieldState == InputTextFieldState.INVALID,
@@ -58,7 +59,7 @@ fun SignUp(signUp: () -> Unit,
             placeholder = {Text(lastName.placeHolderText)},
         )
 
-        TextField(password.textFieldValue,
+        OutlinedTextField(password.textFieldValue,
             onValueChange = {it -> password.updateTextField(it) },
             label = {Text(password.labelText)},
             isError = password.textFieldState == InputTextFieldState.INVALID,
